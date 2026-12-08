@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PrintMaster 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800;1,900&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060906;--bg2:#0b100b;--card:#0e140e;--card2:#121a12;--line:rgba(140,255,46,.16);--line2:rgba(140,255,46,.32);--neon:#8cff2e;--neon2:#5fd60f;--ink:#eef6ea;--muted:#93a58d;--red:#ff5b5b;--yellow:#ffd23f;--blue:#46b3ff;--r:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:dark}
+body{font-family:Barlow,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);font-size:15px;background:radial-gradient(900px 500px at 75% -10%,rgba(140,255,46,.10),transparent 60%),radial-gradient(700px 500px at 0% 100%,rgba(140,255,46,.06),transparent 60%),var(--bg);background-attachment:fixed;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+svg{display:block;flex-shrink:0}
+a{color:inherit}
+.cond{font-family:"Barlow Condensed",Barlow,sans-serif}
+h1,h2,h3,h4{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:.2px}
+
+/* HEADER */
+.head{display:flex;align-items:center;gap:18px;padding:14px 22px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(14,20,14,.95),rgba(8,12,8,.95));position:sticky;top:0;z-index:50;backdrop-filter:blur(6px)}
+.logo{display:flex;align-items:center;gap:12px}
+.logo .t{font-style:italic;font-weight:900;font-size:30px;line-height:.9;letter-spacing:-.5px}
+.logo .t span{color:var(--neon);text-shadow:0 0 18px rgba(140,255,46,.55)}
+.logo small{display:block;font-style:italic;font-weight:800;font-size:14px;color:#dfe9da;margin-top:3px}
+.topnav{display:flex;margin-left:auto;border-left:2px solid var(--neon);padding-left:6px}
+.topnav button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 18px;font-family:"Barlow Condensed";font-weight:700;font-size:16px;color:#e6f2e0;border-radius:10px;border-right:1px solid var(--line)}
+.topnav button:last-child{border-right:0}
+.topnav button svg{color:var(--neon)}
+.topnav button:hover,.topnav button.on{background:rgba(140,255,46,.1)}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--neon);color:#0a1206;display:grid;place-items:center;font-weight:900;font-size:17px;box-shadow:0 0 18px rgba(140,255,46,.45)}
+.burger{display:none}
+.iconb{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line2);background:rgba(140,255,46,.05)}
+
+/* LAYOUT */
+.app{display:none}
+.wrapA{display:flex;gap:18px;padding:18px 22px 40px;max-width:1700px;margin:0 auto}
+.side{width:230px;flex-shrink:0;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:12px;align-self:flex-start;position:sticky;top:96px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;align-items:center;gap:13px;padding:11px 12px;border-radius:12px;font-size:16px;font-weight:600;color:#dfe9da;text-align:left;border-bottom:1px solid rgba(140,255,46,.06)}
+.nav button svg{width:22px;height:22px;color:#cfe0c8}
+.nav button:hover{background:rgba(140,255,46,.07)}
+.nav button.active{background:linear-gradient(90deg,#7ee82a,#9dff45);color:#0a1206;font-weight:800;box-shadow:0 0 22px rgba(140,255,46,.4)}
+.nav button.active svg{color:#0a1206}
+.side .ajustes{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.main{flex:1;min-width:0}
+.ptitle{display:flex;align-items:flex-end;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.ptitle h1{font-size:30px;font-weight:800;line-height:1}
+.ptitle p{color:var(--muted);font-size:15px}
+.ptitle .grow{flex:1}
+
+/* CARDS */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+.card{background:linear-gradient(180deg,rgba(18,26,18,.94),rgba(12,18,12,.94));border:1px solid var(--line);border-radius:var(--r);padding:18px;min-width:0;box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.03)}
+.card-h{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.card-h h3{font-size:22px;font-weight:700;flex:1;min-width:0}
+.card-h svg.h{color:var(--neon)}
+.muted{color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.empty{color:var(--muted);text-align:center;padding:28px 10px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(140,255,46,.1);color:#b9ff7a;font-size:12.5px;font-weight:700;border:1px solid var(--line2)}
+.chip.red{background:rgba(255,91,91,.12);color:#ffa3a3;border-color:rgba(255,91,91,.35)}
+.chip.yel{background:rgba(255,210,63,.12);color:#ffe28a;border-color:rgba(255,210,63,.35)}
+.chip.blue{background:rgba(70,179,255,.12);color:#9fd6ff;border-color:rgba(70,179,255,.35)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;font-weight:800;background:linear-gradient(90deg,#7ee82a,#9dff45);color:#0a1206;transition:.15s;white-space:nowrap;font-size:15px}
+.btn:hover{box-shadow:0 0 24px rgba(140,255,46,.5);filter:brightness(1.05)}
+.btn.ghost{background:rgba(140,255,46,.06);border:1px solid var(--line2);color:#dfeed6}
+.btn.ghost:hover{background:rgba(140,255,46,.14);box-shadow:none}
+.btn.danger{background:rgba(255,91,91,.12);border:1px solid rgba(255,91,91,.35);color:#ffb3b3}
+.btn.sm{padding:7px 12px;font-size:13.5px;border-radius:10px}
+.btn.lg{padding:15px 22px;font-size:20px;font-family:"Barlow Condensed";border-radius:14px}
+.btn.full{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.sq{width:42px;height:42px;padding:0;border-radius:12px}
+
+/* forms */
+.field label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line2);border-radius:11px;padding:10px 12px;outline:0;background:#080d08;color:var(--ink)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--neon);box-shadow:0 0 0 3px rgba(140,255,46,.15)}
+.field .hint{font-size:12px;color:var(--muted);margin-top:4px}
+select option{background:#0b100b}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form .full{grid-column:1/-1}
+.seg{display:inline-flex;background:#080d08;border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{padding:6px 12px;border-radius:8px;font-weight:700;font-size:13.5px;color:var(--muted)}
+.seg button.on{background:var(--neon);color:#0a1206}
+input[type=range]{width:100%;accent-color:#8cff2e}
+.switch{position:relative;width:52px;height:28px;border-radius:999px;background:#263126;border:1px solid var(--line2);flex-shrink:0;transition:.2s}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#cfdcc9;transition:.2s}
+.switch.on{background:var(--neon)}.switch.on:after{left:27px;background:#fff}
+.prow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(140,255,46,.08)}
+.prow:last-child{border-bottom:0}
+.prow>label{width:130px;flex-shrink:0;font-weight:600;color:#dfe9da}
+.prow .ctrl{flex:1;min-width:0}
+.prow select{width:100%;border:1px solid var(--line2);border-radius:10px;padding:8px 10px;background:#080d08;outline:0}
+
+/* VIEWER */
+.vwrap{position:relative;height:430px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 70%,rgba(140,255,46,.10),transparent 60%),linear-gradient(180deg,#0a0f0a,#060906);border:1px solid var(--line)}
+.vwrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.vwrap canvas.ov{pointer-events:none}
+.vtools{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px;z-index:2}
+.vtools button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line2);background:rgba(6,10,6,.75);display:grid;place-items:center;color:#dfeed6}
+.vtools button:hover,.vtools button.on{border-color:var(--neon);color:var(--neon)}
+.vempty{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:var(--muted);font-size:13.5px;pointer-events:none;z-index:1}
+.vdrop{position:absolute;inset:0;display:none;place-items:center;background:rgba(140,255,46,.12);border:2px dashed var(--neon);border-radius:14px;z-index:5;font-family:"Barlow Condensed";font-size:26px;font-weight:800;color:var(--neon)}
+.vwrap.drag .vdrop{display:grid}
+.vbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.vbar .mini{display:flex;gap:8px;align-items:center}
+.vbar .mini input,.vbar .mini select{width:84px;border:1px solid var(--line2);border-radius:9px;padding:7px 9px;background:#080d08;outline:0}
+.vbar .mini select{width:auto}
+.layerbar{position:absolute;left:12px;right:60px;bottom:12px;z-index:3;background:rgba(6,10,6,.8);border:1px solid var(--line2);border-radius:12px;padding:8px 12px;display:flex;gap:12px;align-items:center}
+.layerbar b{white-space:nowrap;font-family:"Barlow Condensed";font-size:16px;color:var(--neon)}
+
+/* placas (projetos 3MF do Bambu/Orca) */
+.placas{margin-top:14px;padding:14px;border:1px solid var(--line2);border-radius:14px;background:rgba(140,255,46,.04)}
+.plist{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.pl{flex-shrink:0;width:132px;border:1.5px solid var(--line2);border-radius:12px;background:#080d08;padding:6px;display:flex;flex-direction:column;gap:6px;text-align:left}
+.pl img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#1a231a}
+.pl .pn{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:8px;background:#121a12;font-family:"Barlow Condensed";font-size:40px;font-weight:800;color:var(--neon)}
+.pl>span:last-child{font-weight:800;font-size:14px;line-height:1.2}
+.pl small{display:block;font-weight:600;color:var(--muted);font-size:12px}
+.pl.on{border-color:var(--neon);box-shadow:0 0 18px rgba(140,255,46,.35)}
+
+.num-cu{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px;border:2px solid var(--line2);flex-shrink:0;color:var(--neon)}
+.num-cu.ok{background:var(--neon);color:#0a1206;border-color:var(--neon)}
+/* editar modelo */
+.edit{margin-top:14px;padding:14px;border:1px solid var(--line2);border-radius:14px;background:rgba(140,255,46,.04)}
+.edgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.edbox{background:#080d08;border:1px solid var(--line);border-radius:12px;padding:12px}
+.edbox .lb{display:block;font-size:12.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.edbox input{border:1px solid var(--line2);border-radius:9px;padding:7px 9px;background:#050805;outline:0;color:var(--ink)}
+.edbox input:focus{border-color:var(--neon)}
+.dims{display:flex;gap:6px;align-items:center}
+.dims label{display:flex;align-items:center;gap:4px;flex:1;min-width:0}
+.dims i{font-style:normal;font-weight:800;color:var(--neon);font-family:"Barlow Condensed"}
+.dims input{width:100%;min-width:0}
+.lock{width:36px;height:36px;border-radius:9px;border:1px solid var(--line2);flex-shrink:0}
+.lock.on{border-color:var(--neon);background:rgba(140,255,46,.1)}
+@media (max-width:1500px){.edgrid{grid-template-columns:1fr}}
+
+/* planejamento */
+.kv{display:flex;align-items:center;gap:12px;padding:9px 12px;border:1px solid var(--line);border-radius:11px;background:#080d08;margin-bottom:8px}
+.kv svg{color:var(--neon)}
+.kv span{flex:1;color:#dfe9da;font-weight:600}
+.kv b{font-family:"Barlow Condensed";font-size:22px;color:var(--neon);white-space:nowrap}
+.kv b small{font-size:14px;color:#cfe0c8;font-weight:600}
+.est{display:grid;grid-template-columns:auto 1fr 1fr;gap:14px;align-items:center}
+.ring{position:relative;width:170px;height:170px}
+.ring svg{width:170px;height:170px}
+.ring div{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring b{font-family:"Barlow Condensed";font-size:34px;line-height:1}
+.ring small{display:block;color:var(--muted);font-weight:600}
+.stat{border:1px solid var(--line2);border-radius:14px;padding:14px;text-align:center;background:#080d08}
+.stat svg{margin:0 auto 6px;color:var(--neon)}
+.stat span{display:block;color:#dfe9da;font-weight:600;font-size:14px}
+.stat b{font-family:"Barlow Condensed";font-size:28px;color:var(--neon)}
+.bars{display:flex;align-items:flex-end;gap:10px;height:120px;margin-top:16px;padding:0 4px;border-bottom:1px solid var(--line)}
+.bars .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;min-width:0}
+.bars .b i{display:block;width:100%;max-width:46px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#a8ff5a,#4fb80c);box-shadow:0 0 14px rgba(140,255,46,.35);min-height:3px}
+.bars .b small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.bars .b em{font-style:normal;font-size:12px;font-weight:700;color:#dfe9da}
+.avisos div{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:11px;margin-bottom:8px;font-size:14.5px;line-height:1.4}
+.av-erro{background:rgba(255,91,91,.1);border:1px solid rgba(255,91,91,.35)}
+.av-alerta{background:rgba(255,210,63,.08);border:1px solid rgba(255,210,63,.3)}
+.av-info{background:rgba(70,179,255,.07);border:1px solid rgba(70,179,255,.25)}
+.quick{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:16px}
+.quick button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px 10px;border-radius:16px;border:1px solid var(--line2);background:linear-gradient(180deg,rgba(18,26,18,.95),rgba(10,15,10,.95));font-family:"Barlow Condensed";font-weight:700;font-size:18px;line-height:1.1;text-align:center;transition:.15s;min-height:120px}
+.quick button svg{color:var(--neon)}
+.quick button:hover{border-color:var(--neon);box-shadow:0 0 24px rgba(140,255,46,.25);transform:translateY(-2px)}
+
+/* listas */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.spec{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:14px;margin:10px 0}
+.spec span{color:var(--muted)}
+.spec b{text-align:right;font-weight:700}
+.on-badge{border-color:var(--neon)!important;box-shadow:0 0 22px rgba(140,255,46,.2)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:700;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid rgba(140,255,46,.07);white-space:nowrap}
+tr.clk{cursor:pointer}tr.clk:hover td{background:rgba(140,255,46,.05)}
+.tbl{overflow-x:auto}
+.pgroups{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.pgroups .card h4{font-size:19px;color:var(--neon);margin-bottom:8px}
+.pline{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed rgba(140,255,46,.1);font-size:14.5px}
+.pline:last-child{border-bottom:0}
+.pline span{color:#cfe0c8}
+.pline b{text-align:right}
+.acc{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;background:linear-gradient(180deg,rgba(18,26,18,.94),rgba(12,18,12,.94));overflow:hidden}
+.acc>button{width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;text-align:left}
+.acc>button b{font-family:"Barlow Condensed";font-size:20px;flex:1}
+.acc .body{display:none;padding:0 16px 16px}
+.acc.open .body{display:block}
+.acc.open>button .chev{transform:rotate(180deg)}
+.lst{margin:6px 0 10px 0;padding-left:20px;line-height:1.55}
+.lst li{margin-bottom:4px}
+ol.lst li::marker{color:var(--neon);font-weight:800}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chips button{padding:7px 13px;border-radius:999px;border:1px solid var(--line2);font-weight:700;font-size:13.5px;color:#dfe9da}
+.chips button.on{background:var(--neon);color:#0a1206;border-color:var(--neon)}
+.search{display:flex;align-items:center;gap:10px;border:1px solid var(--line2);border-radius:999px;padding:9px 16px;background:#080d08;min-width:240px}
+.search input{border:0;outline:0;background:transparent;flex:1;min-width:0}
+.fav{color:#cfe0c8}.fav.on{color:var(--yellow)}
+.calc-res{margin-top:12px;padding:12px;border-radius:12px;background:rgba(140,255,46,.07);border:1px solid var(--line2);font-size:15px;line-height:1.5}
+.calc-res b{color:var(--neon);font-family:"Barlow Condensed";font-size:24px}
+code,.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:#050805;border:1px solid var(--line);border-radius:8px;padding:2px 6px}
+pre.code{display:block;padding:10px;white-space:pre-wrap;overflow:auto}
+.chk{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;cursor:pointer;user-select:none}
+.chk:hover{background:rgba(140,255,46,.05)}
+.chk input{width:19px;height:19px;accent-color:#8cff2e}
+.chk.done span{color:var(--muted);text-decoration:line-through}
+.progress{height:10px;border-radius:99px;background:#1a231a;overflow:hidden}
+.progress div{height:100%;background:linear-gradient(90deg,#5fd60f,#a8ff5a);box-shadow:0 0 12px rgba(140,255,46,.6)}
+.hero{display:flex;gap:24px;align-items:center;flex-wrap:wrap;background:radial-gradient(600px 260px at 85% 0,rgba(140,255,46,.16),transparent),linear-gradient(180deg,rgba(18,26,18,.94),rgba(12,18,12,.94))}
+.hero h2{font-size:36px;font-weight:800;line-height:1.05}
+.hero h2 span{color:var(--neon)}
+.big{font-family:"Barlow Condensed";font-size:36px;font-weight:800;color:var(--neon);line-height:1}
+
+/* modal / toast / dropdown */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+.overlay.open{display:flex}
+.modal{background:linear-gradient(180deg,#121a12,#0b110b);border:1px solid var(--line2);border-radius:18px;width:720px;max-width:100%;max-height:92vh;overflow:auto;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.7)}
+.modal.wide{width:1000px}
+.modal h2{font-size:26px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.modal .foot{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--neon);color:#0a1206;padding:12px 20px;border-radius:12px;font-weight:800;transition:.3s;z-index:200;opacity:0;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:90vw;text-align:center}
+.toast.show{transform:translateX(-50%);opacity:1}
+.dd{position:absolute;top:52px;right:0;width:260px;background:#0f160f;border:1px solid var(--line2);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.6);padding:10px;z-index:60;display:none}
+.dd.open{display:block}
+.dd button{display:flex;gap:10px;align-items:center;width:100%;padding:10px;border-radius:9px;text-align:left;font-weight:600}
+.dd button:hover{background:rgba(140,255,46,.08)}
+.backdrop{display:none}
+
+/* LOGIN */
+.login{position:fixed;inset:0;display:none;grid-template-columns:1.05fr 1fr;z-index:150;overflow:auto;background:var(--bg)}
+.login.open{display:grid}
+.login-side{background:radial-gradient(700px 420px at 30% 10%,rgba(140,255,46,.22),transparent),#070b07;padding:56px;display:flex;flex-direction:column;justify-content:center;border-right:1px solid var(--line)}
+.login-side h2{font-size:46px;font-weight:800;line-height:1.02;margin:26px 0 14px;max-width:560px}
+.login-side h2 span{color:var(--neon)}
+.login-side p{color:#c9d8c3;font-size:17px;max-width:480px;line-height:1.5}
+.login-side ul{list-style:none;margin-top:24px;display:flex;flex-direction:column;gap:11px}
+.login-side li{display:flex;gap:10px;align-items:center;font-weight:600;font-size:16px}
+.login-side li:before{content:"✓";width:24px;height:24px;border-radius:50%;background:var(--neon);color:#0a1206;display:grid;place-items:center;font-size:13px;font-weight:900;flex-shrink:0}
+.login-main{display:flex;align-items:center;justify-content:center;padding:40px 20px}
+.login-card{width:100%;max-width:400px}
+.login-card h1{font-size:34px;font-weight:800;margin:22px 0 6px}
+.login-card>p{color:var(--muted);margin-bottom:22px;line-height:1.5}
+.login-card .field{margin-bottom:13px}
+.login-card .btn{width:100%;padding:14px;font-size:17px;margin-top:6px}
+.login-card small{display:block;text-align:center;color:var(--muted);margin-top:14px;font-size:13px}
+.err{color:#ffa3a3;font-size:13.5px;font-weight:600;min-height:18px}
+
+@media print{
+  body{background:#fff;color:#000}.head,.side,.overlay .foot,.toast{display:none!important}
+  .overlay{position:static;background:none;display:block;padding:0}.modal{border:0;box-shadow:none;max-height:none;background:#fff;color:#000;width:auto}
+  .app>.wrapA{display:none}
+}
+@media (max-width:1350px){.c5,.c7{grid-column:span 12}.quick{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:1100px){
+  .side{position:fixed;left:0;top:0;bottom:0;border-radius:0;transform:translateX(-105%);transition:.25s;z-index:80;overflow-y:auto;align-self:auto}
+  .side.open{transform:none}
+  .backdrop.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:70}
+  .burger{display:grid}
+  .topnav button{padding:6px 10px;font-size:14px}
+  .c3,.c4,.c6,.c8{grid-column:span 12}
+}
+@media (max-width:760px){
+  .head{padding:10px 14px;gap:10px;flex-wrap:wrap}
+  .topnav{order:5;width:100%;margin:0;border-left:0;padding:0;justify-content:space-between}
+  .topnav button{flex:1;padding:6px 4px}
+  .logo .t{font-size:24px}.logo small{font-size:12px}
+  .wrapA{padding:14px 12px 40px}
+  .quick{grid-template-columns:repeat(2,1fr)}
+  .est{grid-template-columns:1fr 1fr}.est .ring{grid-column:1/-1;margin:0 auto}
+  .vwrap{height:340px}
+  .form{grid-template-columns:1fr}
+  .login{grid-template-columns:1fr}.login-side{display:none}
+  .prow>label{width:105px}
+  .ptitle h1{font-size:26px}
+  .hero h2{font-size:28px}
+}
+</style>
+</head>
+<body>
+
+<div class="login" id="login">
+  <div class="login-side">
+    <div class="logo" id="lgLogo"></div>
+    <h2>Imprima certo <span>de primeira.</span></h2>
+    <p>Configurações, filamentos, suportes, temperaturas e soluções para falhas: tudo calculado para a sua impressora.</p>
+    <ul><li>Abra seu STL e veja tempo, gramas e custo</li><li>Perfil completo para o seu fatiador</li><li>Mais de 20 falhas com causas e soluções</li><li>Calculadoras de calibração passo a passo</li></ul>
+  </div>
+  <div class="login-main"><form class="login-card" id="loginForm" novalidate>
+    <div class="logo" id="lgLogo2"></div>
+    <h1>Acesse o PrintMaster</h1>
+    <p>Entre com seu nome e e-mail. No primeiro acesso seu painel é criado do zero, pronto para configurar sua impressora.</p>
+    <div class="field"><label>Seu nome</label><input name="nome" autocomplete="name" placeholder="Ex: João Silva"></div>
+    <div class="field"><label>E-mail</label><input name="email" type="email" autocomplete="email" placeholder="voce@email.com"></div>
+    <div class="err" id="loginErr"></div>
+    <button class="btn" type="submit">Entrar →</button>
+    <small>🔒 Seus dados ficam salvos neste dispositivo, vinculados ao seu e-mail.</small>
+  </form></div>
+</div>
+
+<div class="app" id="app">
+  <header class="head">
+    <button class="iconb burger" id="burger" aria-label="Menu"></button>
+    <div class="logo" id="hdLogo"></div>
+    <nav class="topnav" id="topnav"></nav>
+    <div style="position:relative"><button class="avatar" id="avatar" aria-label="Minha conta">P</button><div class="dd" id="userDD"></div></div>
+  </header>
+  <div class="backdrop" id="backdrop"></div>
+  <div class="wrapA">
+    <aside class="side" id="side"><nav class="nav" id="nav"></nav><div class="nav ajustes" id="nav2"></div></aside>
+    <main class="main" id="view"></main>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+<input type="file" id="stlIn" hidden>
+<input type="file" id="backupIn" accept=".json" hidden>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   BANCO DE DADOS DO PRINTMASTER 3D
+   Valores típicos de fábrica/comunidade. Sempre confira o rótulo do
+   seu filamento e o manual da sua impressora.
+===================================================================== */
+
+/* Impressoras: mesa X×Y×Z (mm), extrusora, fechada, velocidade prática (mm/s),
+   aceleração, fluxo máximo do hotend (mm³/s), potência média (W) */
+const PRINTERS=[
+  {id:'a1mini',nome:'Bambu Lab A1 mini',marca:'Bambu Lab',x:180,y:180,z:180,bico:0.4,drive:'direct',fechada:false,vel:200,viagem:500,acel:10000,fluxo:28,watts:80,firmware:'Bambu',overhead:2.5,hard:false},
+  {id:'a1',nome:'Bambu Lab A1',marca:'Bambu Lab',x:256,y:256,z:256,bico:0.4,drive:'direct',fechada:false,vel:200,viagem:500,acel:10000,fluxo:28,watts:95,firmware:'Bambu',overhead:2.5,hard:false},
+  {id:'p1s',nome:'Bambu Lab P1S',marca:'Bambu Lab',x:256,y:256,z:256,bico:0.4,drive:'direct',fechada:true,vel:220,viagem:500,acel:10000,fluxo:32,watts:110,firmware:'Bambu',overhead:2.5,hard:false},
+  {id:'x1c',nome:'Bambu Lab X1 Carbon',marca:'Bambu Lab',x:256,y:256,z:256,bico:0.4,drive:'direct',fechada:true,vel:220,viagem:500,acel:10000,fluxo:32,watts:120,firmware:'Bambu',overhead:2.5,hard:true},
+  {id:'ender3v2',nome:'Creality Ender 3 V2',marca:'Creality',x:220,y:220,z:250,bico:0.4,drive:'bowden',fechada:false,vel:60,viagem:150,acel:500,fluxo:10,watts:100,firmware:'Marlin',overhead:4,hard:false},
+  {id:'ender3v3se',nome:'Creality Ender 3 V3 SE',marca:'Creality',x:220,y:220,z:250,bico:0.4,drive:'direct',fechada:false,vel:150,viagem:250,acel:2500,fluxo:15,watts:110,firmware:'Marlin',overhead:3.5,hard:false},
+  {id:'k1',nome:'Creality K1',marca:'Creality',x:220,y:220,z:250,bico:0.4,drive:'direct',fechada:true,vel:200,viagem:500,acel:8000,fluxo:32,watts:130,firmware:'Klipper',overhead:2.5,hard:false},
+  {id:'k1max',nome:'Creality K1 Max',marca:'Creality',x:300,y:300,z:300,bico:0.4,drive:'direct',fechada:true,vel:200,viagem:500,acel:8000,fluxo:32,watts:180,firmware:'Klipper',overhead:2.5,hard:true},
+  {id:'mk4',nome:'Prusa MK4',marca:'Prusa',x:250,y:210,z:220,bico:0.4,drive:'direct',fechada:false,vel:150,viagem:300,acel:4000,fluxo:18,watts:90,firmware:'Prusa',overhead:3,hard:false},
+  {id:'mini',nome:'Prusa MINI+',marca:'Prusa',x:180,y:180,z:180,bico:0.4,drive:'bowden',fechada:false,vel:80,viagem:180,acel:1250,fluxo:12,watts:70,firmware:'Prusa',overhead:3.5,hard:false},
+  {id:'kobra2',nome:'Anycubic Kobra 2',marca:'Anycubic',x:220,y:220,z:250,bico:0.4,drive:'direct',fechada:false,vel:200,viagem:300,acel:5000,fluxo:18,watts:110,firmware:'Marlin',overhead:3,hard:false},
+  {id:'n4pro',nome:'Elegoo Neptune 4 Pro',marca:'Elegoo',x:225,y:225,z:265,bico:0.4,drive:'direct',fechada:false,vel:250,viagem:400,acel:6000,fluxo:20,watts:120,firmware:'Klipper',overhead:3,hard:false},
+  {id:'voron24',nome:'Voron 2.4 (350)',marca:'Voron',x:350,y:350,z:340,bico:0.4,drive:'direct',fechada:true,vel:250,viagem:500,acel:8000,fluxo:30,watts:200,firmware:'Klipper',overhead:2.5,hard:true}
+];
+
+/* Filamentos: temperaturas (°C), densidade (g/cm³), ventoinha (%), retração direct/bowden (mm @ mm/s),
+   velocidade máxima recomendada, fluxo máximo típico (mm³/s), secagem, ângulo de balanço, preço R$/kg */
+const FILAMENTS=[
+  {id:'pla',nome:'PLA',tMin:190,tMax:220,tRec:210,bMin:50,bMax:65,bRec:60,dens:1.24,fan:100,fanMin:100,retD:[0.8,35],retB:[5,45],velMax:300,fluxo:20,fechada:false,hard:false,direct:false,seca:'45–50 °C por 4–6 h',angulo:50,preco:99,dif:'Fácil',ret3:'0,5–1,5 mm (direct) · 4–6 mm (bowden)',
+    resumo:'O mais fácil de imprimir. Ótimo para decoração, protótipos e miniaturas.',dicas:['Mesa de PEI texturizada ou lisa a 55–60 °C funciona muito bem.','Não suporta calor: amolece a partir de ~55 °C (não deixe no carro).','Ventoinha da peça em 100% depois da 1ª camada.']},
+  {id:'plap',nome:'PLA+',tMin:200,tMax:230,tRec:215,bMin:55,bMax:65,bRec:60,dens:1.23,fan:100,fanMin:90,retD:[0.8,35],retB:[5,45],velMax:300,fluxo:20,fechada:false,hard:false,direct:false,seca:'50 °C por 4–6 h',angulo:50,preco:109,dif:'Fácil',ret3:'0,5–1,5 mm (direct) · 4–6 mm (bowden)',
+    resumo:'PLA com aditivos: um pouco mais resistente a impacto e menos quebradiço.',dicas:['Costuma pedir 5–10 °C a mais que o PLA comum.','Bom para peças que levam pequenos esforços.']},
+  {id:'plasilk',nome:'PLA Silk',tMin:205,tMax:230,tRec:215,bMin:55,bMax:65,bRec:60,dens:1.24,fan:90,fanMin:80,retD:[0.8,35],retB:[5,45],velMax:150,fluxo:14,fechada:false,hard:false,direct:false,seca:'45–50 °C por 4–6 h',angulo:45,preco:129,dif:'Fácil',ret3:'0,5–1,5 mm (direct) · 4–6 mm (bowden)',
+    resumo:'Acabamento brilhante e acetinado. Ideal para vasos e peças decorativas.',dicas:['Velocidades menores deixam o brilho mais bonito.','As camadas grudam menos entre si: evite peças que levam esforço.','Pode escorrer mais (stringing): ajuste a retração.']},
+  {id:'placf',nome:'PLA-CF (fibra de carbono)',tMin:210,tMax:240,tRec:225,bMin:55,bMax:65,bRec:60,dens:1.3,fan:100,fanMin:80,retD:[0.8,35],retB:[5,45],velMax:200,fluxo:16,fechada:false,hard:true,direct:false,seca:'50–55 °C por 6 h',angulo:45,preco:189,dif:'Média',ret3:'0,5–1,5 mm (direct) · 4–6 mm (bowden)',
+    resumo:'PLA com fibra de carbono: rígido, fosco e com ótimo acabamento.',dicas:['Exige bico endurecido (aço temperado): a fibra desgasta bico de latão rapidamente.','Bico 0,6 mm reduz o risco de entupir.']},
+  {id:'plamadeira',nome:'PLA Madeira',tMin:190,tMax:220,tRec:200,bMin:55,bMax:65,bRec:60,dens:1.15,fan:100,fanMin:80,retD:[0.8,35],retB:[4,45],velMax:120,fluxo:12,fechada:false,hard:false,direct:false,seca:'45–50 °C por 4–6 h',angulo:45,preco:149,dif:'Média',ret3:'0,5–1 mm (direct) · 3–5 mm (bowden)',
+    resumo:'PLA com fibras de madeira: aparência e cheiro de madeira, pode ser lixado.',dicas:['Use bico de 0,5–0,6 mm para evitar entupimento.','Variar a temperatura muda a tonalidade (mais quente = mais escuro).']},
+  {id:'petg',nome:'PETG',tMin:220,tMax:250,tRec:240,bMin:70,bMax:85,bRec:80,dens:1.27,fan:40,fanMin:30,retD:[1.0,30],retB:[5.5,40],velMax:200,fluxo:14,fechada:false,hard:false,direct:false,seca:'65 °C por 4–6 h',angulo:45,preco:109,dif:'Média',ret3:'0,8–2 mm (direct) · 5–7 mm (bowden)',
+    resumo:'Resistente, um pouco flexível e aguenta mais calor que o PLA. Ótimo para peças funcionais.',dicas:['Gruda forte demais em PEI liso: use cola bastão como separador.','Primeira camada um pouco mais alta (não esmague) evita acúmulo no bico.','Tende a fazer fios: z-hop de 0,2 mm e retração bem ajustada ajudam.']},
+  {id:'abs',nome:'ABS',tMin:230,tMax:260,tRec:245,bMin:95,bMax:110,bRec:100,dens:1.04,fan:10,fanMin:0,retD:[0.8,35],retB:[5,45],velMax:250,fluxo:20,fechada:true,hard:false,direct:false,seca:'80 °C por 4 h',angulo:45,preco:99,dif:'Difícil',ret3:'0,5–1,5 mm (direct) · 4–6 mm (bowden)',
+    resumo:'Resistente ao calor e a impacto, pode ser lixado e alisado com acetona.',dicas:['Precisa de impressora fechada: correntes de ar causam empenamento e rachaduras.','Libera fumaça com odor: imprima em local ventilado.','Use brim de 5–8 mm em peças grandes.']},
+  {id:'asa',nome:'ASA',tMin:240,tMax:260,tRec:250,bMin:95,bMax:110,bRec:100,dens:1.07,fan:15,fanMin:0,retD:[0.8,35],retB:[5,45],velMax:250,fluxo:18,fechada:true,hard:false,direct:false,seca:'80 °C por 4 h',angulo:45,preco:139,dif:'Difícil',ret3:'0,5–1,5 mm (direct) · 4–6 mm (bowden)',
+    resumo:'Parecido com o ABS, mas resistente ao sol (UV). Ideal para peças externas.',dicas:['Impressora fechada e brim são essenciais.','Imprima em local ventilado.']},
+  {id:'tpu',nome:'TPU 95A (flexível)',tMin:210,tMax:235,tRec:225,bMin:30,bMax:60,bRec:45,dens:1.21,fan:70,fanMin:50,retD:[0.5,20],retB:[1,20],velMax:30,fluxo:4,fechada:false,hard:false,direct:true,seca:'50–55 °C por 6–8 h',angulo:45,preco:159,dif:'Difícil',ret3:'0–1 mm (direct) · evite em bowden',
+    resumo:'Flexível como borracha. Ideal para capinhas, pneus, amortecedores e vedações.',dicas:['Imprima devagar: 15–30 mm/s.','Extrusora direct drive é muito recomendada.','Retração mínima ou desligada para não enroscar.']},
+  {id:'nylon',nome:'Nylon (PA)',tMin:245,tMax:275,tRec:260,bMin:70,bMax:90,bRec:80,dens:1.14,fan:20,fanMin:0,retD:[1.0,30],retB:[5,40],velMax:150,fluxo:12,fechada:true,hard:false,direct:false,seca:'70–80 °C por 8–12 h (obrigatório)',angulo:45,preco:249,dif:'Difícil',ret3:'0,8–1,5 mm (direct) · 5–6 mm (bowden)',
+    resumo:'Muito resistente e com baixo atrito. Ótimo para engrenagens e dobradiças.',dicas:['Absorve umidade muito rápido: seque e imprima direto da secadora.','Use cola bastão ou superfície própria (Garolite).','Impressora fechada evita empenamento.']},
+  {id:'pc',nome:'Policarbonato (PC)',tMin:260,tMax:300,tRec:280,bMin:100,bMax:120,bRec:110,dens:1.2,fan:0,fanMin:0,retD:[0.8,30],retB:[5,40],velMax:150,fluxo:12,fechada:true,hard:false,direct:false,seca:'80–90 °C por 6–8 h',angulo:40,preco:229,dif:'Muito difícil',ret3:'0,5–1,5 mm (direct) · 4–6 mm (bowden)',
+    resumo:'Altíssima resistência mecânica e térmica. Para peças técnicas exigentes.',dicas:['Exige hotend all-metal (acima de 260 °C).','Impressora fechada e aquecida.','Ventoinha desligada ou no mínimo.']}
+];
+
+const QUALIDADES={rascunho:{n:'Rascunho',lh:0.28,vel:1.15},normal:{n:'Normal',lh:0.20,vel:1},alta:{n:'Alta',lh:0.12,vel:0.8},ultra:{n:'Ultra',lh:0.08,vel:0.6}};
+const USOS={decorativa:{n:'Decorativa',walls:2,infill:15,padrao:'gyroid',fator:0.32},funcional:{n:'Funcional / resistente',walls:4,infill:35,padrao:'gyroid',fator:0.45},miniatura:{n:'Miniatura detalhada',walls:3,infill:15,padrao:'gyroid',fator:0.25},prototipo:{n:'Protótipo rápido',walls:2,infill:10,padrao:'grid',fator:0.35},vaso:{n:'Vaso (modo espiral)',walls:1,infill:0,padrao:'—',fator:0.08}};
+const ADESOES={nenhuma:'Nenhuma',saia:'Saia (skirt)',brim:'Brim (aba)',raft:'Raft (jangada)'};
+const FORMAS={compacta:{n:'Compacta / maciça (bloco, caixa)',f:0.6},media:{n:'Média (suporte, peça técnica)',f:0.35},figura:{n:'Figura / boneco / vazada',f:0.22}};
+
+const PERFIS=[
+  {id:'pla-rapido',nome:'PLA Rápido',icone:'⚡',desc:'Rascunhos e protótipos no menor tempo possível.',mat:'pla',qual:'rascunho',uso:'prototipo',infill:10,sup:'auto',ades:'saia'},
+  {id:'pla-padrao',nome:'PLA Padrão',icone:'✅',desc:'O equilíbrio ideal entre qualidade e tempo para o dia a dia.',mat:'pla',qual:'normal',uso:'decorativa',infill:15,sup:'auto',ades:'saia'},
+  {id:'pla-mini',nome:'Miniatura Detalhada',icone:'🧙',desc:'Camadas finas para bonecos, miniaturas e peças com detalhes.',mat:'pla',qual:'alta',uso:'miniatura',infill:15,sup:'auto',ades:'brim'},
+  {id:'silk-vaso',nome:'Vaso em Espiral (Silk)',icone:'🏺',desc:'Uma parede contínua, sem costura. Perfeito para vasos e luminárias.',mat:'plasilk',qual:'normal',uso:'vaso',infill:0,sup:'off',ades:'saia'},
+  {id:'petg-func',nome:'PETG Funcional',icone:'🔧',desc:'Peças técnicas, suportes e encaixes que levam esforço.',mat:'petg',qual:'normal',uso:'funcional',infill:35,sup:'auto',ades:'saia'},
+  {id:'abs-res',nome:'ABS/ASA Resistente',icone:'🔥',desc:'Peças que aguentam calor e sol, com brim contra empenamento.',mat:'asa',qual:'normal',uso:'funcional',infill:30,sup:'auto',ades:'brim'},
+  {id:'tpu-flex',nome:'TPU Flexível',icone:'🌀',desc:'Capinhas, pneus e amortecedores impressos devagar e com segurança.',mat:'tpu',qual:'normal',uso:'funcional',infill:20,sup:'off',ades:'saia'},
+  {id:'nylon-eng',nome:'Nylon Engrenagens',icone:'⚙️',desc:'Engrenagens e dobradiças com alta resistência ao desgaste.',mat:'nylon',qual:'alta',uso:'funcional',infill:40,sup:'auto',ades:'brim'},
+  {id:'cf-tecnico',nome:'PLA-CF Técnico',icone:'🛠️',desc:'Peças rígidas e foscas com acabamento profissional.',mat:'placf',qual:'normal',uso:'funcional',infill:25,sup:'auto',ades:'saia'},
+  {id:'madeira-deco',nome:'Madeira Decorativa',icone:'🪵',desc:'Peças decorativas com aspecto de madeira.',mat:'plamadeira',qual:'normal',uso:'decorativa',infill:15,sup:'auto',ades:'saia'}
+];
+
+/* Falhas e soluções */
+const FALHAS=[
+  {id:'nao-gruda',nome:'Primeira camada não gruda',cat:'Primeira camada',sint:'O filamento não fixa na mesa, arrasta com o bico ou a peça solta no meio da impressão.',
+    causas:['Bico muito longe da mesa (Z-offset alto)','Mesa suja com gordura dos dedos','Temperatura da mesa baixa','Mesa desnivelada','Velocidade da primeira camada alta'],
+    sol:['Lave a mesa com água e detergente neutro (ou álcool isopropílico) e não toque na superfície.','Abaixe o Z-offset em passos de 0,02–0,05 mm até a linha ficar levemente achatada.','Aumente a temperatura da mesa em 5 °C.','Refaça o nivelamento (ou a calibração automática).','Reduza a velocidade da 1ª camada para 20–30 mm/s.','Use brim de 5 mm em peças com pouca área de contato.'],
+    valores:'Z-offset: ajuste de 0,02 em 0,02 mm · 1ª camada: 0,2–0,24 mm a 20–30 mm/s'},
+  {id:'empenamento',nome:'Empenamento (warping)',cat:'Primeira camada',sint:'As pontas da peça levantam da mesa e a base fica curvada.',
+    causas:['Encolhimento do material ao esfriar (ABS, ASA, Nylon, PC)','Correntes de ar ou ambiente frio','Mesa fria ou pouca adesão','Ventoinha alta demais para o material'],
+    sol:['Para ABS/ASA/Nylon/PC use impressora fechada (ou uma caixa improvisada).','Adicione brim de 5–10 mm.','Aumente a temperatura da mesa em 5–10 °C.','Reduza a ventoinha nas primeiras camadas.','Arredonde cantos vivos no modelo, se possível.','Use cola bastão para aumentar a aderência.'],
+    valores:'Brim: 5–10 mm · Ventoinha ABS: 0–15% · Mesa ABS: 100–110 °C'},
+  {id:'pe-elefante',nome:'Pé de elefante',cat:'Primeira camada',sint:'As primeiras camadas ficam mais largas que o resto da peça, como uma "saia".',
+    causas:['Bico muito perto da mesa','Mesa quente demais','Primeira camada com fluxo alto'],
+    sol:['Suba o Z-offset em 0,02–0,04 mm.','Reduza a temperatura da mesa em 5 °C.','Ative a compensação de pé de elefante no fatiador (0,1–0,2 mm).','Reduza o fluxo da primeira camada para 95%.'],
+    valores:'Compensação: 0,1–0,2 mm'},
+  {id:'fios',nome:'Fios de teia (stringing)',cat:'Qualidade de superfície',sint:'Fiapos finos entre partes da peça, como teia de aranha.',
+    causas:['Retração insuficiente','Temperatura do bico alta','Filamento úmido','Velocidade de deslocamento baixa'],
+    sol:['Seque o filamento (principal causa no PETG e TPU).','Aumente a retração em 0,2 mm (direct) ou 0,5 mm (bowden) por teste.','Reduza a temperatura do bico em 5 °C por teste.','Aumente a velocidade de deslocamento.','Ative "evitar atravessar perímetros" e o modo "combing" no fatiador.','Imprima uma torre de retração para achar o valor ideal.'],
+    valores:'Retração: 0,5–2 mm (direct) · 4–7 mm (bowden) · Deslocamento ≥ 150 mm/s'},
+  {id:'sub-extrusao',nome:'Sub-extrusão (falta material)',cat:'Extrusão',sint:'Paredes finas com buracos, camadas falhadas e preenchimento fraco.',
+    causas:['Bico parcialmente entupido','Temperatura baixa para a velocidade','Fluxo (multiplicador) baixo','Engrenagem da extrusora patinando','Velocidade acima do fluxo máximo do hotend'],
+    sol:['Faça uma limpeza do bico (cold pull) ou troque o bico.','Aumente a temperatura em 5–10 °C ou reduza a velocidade.','Calibre os e-steps/rotation distance e o fluxo (veja Calibração).','Confira a tensão e a limpeza da engrenagem da extrusora.','Mantenha o fluxo volumétrico abaixo do limite do hotend.'],
+    valores:'Hotend comum: até 10–15 mm³/s · Alto fluxo: 20–32 mm³/s'},
+  {id:'sobre-extrusao',nome:'Sobre-extrusão (material demais)',cat:'Extrusão',sint:'Superfície com bolhas e excesso, cantos inchados e medidas maiores que o projeto.',
+    causas:['Fluxo alto','E-steps descalibrados','Diâmetro do filamento configurado errado'],
+    sol:['Calibre o fluxo com um cubo de parede única.','Confira se o diâmetro do filamento está em 1,75 mm no fatiador.','Calibre os e-steps/rotation distance.'],
+    valores:'Fluxo típico: 92–100%'},
+  {id:'entupimento',nome:'Bico entupido',cat:'Extrusão',sint:'O filamento não sai, a extrusora estala ou a impressão para de sair no meio.',
+    causas:['Resíduo carbonizado no bico','Heat creep (calor subindo pelo hotend)','Bico perto demais da mesa na 1ª camada','Filamento com carga (CF, madeira) em bico fino'],
+    sol:['Aqueça e faça cold pull: empurre o filamento a quente, esfrie até ~90 °C (PLA) e puxe.','Use uma agulha de limpeza com o bico aquecido.','Confira se a ventoinha do dissipador está funcionando.','Troque o bico se continuar entupindo (bicos são baratos).','Use bico 0,6 mm para materiais com carga.'],
+    valores:'Cold pull PLA: aqueça a 220 °C, puxe a 90 °C'},
+  {id:'extrusora-estalando',nome:'Extrusora estalando / pulando',cat:'Extrusão',sint:'Barulho de clique na extrusora e falhas na extrusão.',
+    causas:['Velocidade/fluxo acima do limite','Temperatura baixa','Bico parcialmente entupido','Tensão da extrusora errada'],
+    sol:['Reduza a velocidade ou aumente a temperatura.','Limpe ou troque o bico.','Ajuste a tensão da mola da extrusora (nem muito frouxa, nem esmagando o filamento).'],
+    valores:'Aumente 5–10 °C ou reduza 20% da velocidade'},
+  {id:'deslocamento',nome:'Camadas deslocadas (layer shift)',cat:'Mecânica',sint:'A peça "anda" de lado a partir de uma altura, como degraus.',
+    causas:['Correias frouxas','Polia solta no eixo do motor','Aceleração/velocidade altas demais','Bico batendo em peça empenada'],
+    sol:['Tensione as correias dos eixos X e Y.','Aperte os parafusos (grub screws) das polias.','Reduza a aceleração e a velocidade.','Ative o z-hop para o bico não bater em partes levantadas.'],
+    valores:'Reduza a aceleração em 30–50%'},
+  {id:'ghosting',nome:'Ecos nas paredes (ghosting/ringing)',cat:'Qualidade de superfície',sint:'Ondulações que se repetem perto de cantos e letras.',
+    causas:['Vibração em velocidades/acelerações altas','Correias frouxas','Impressora em superfície instável'],
+    sol:['Reduza a aceleração e a velocidade das paredes externas.','Tensione as correias.','Apoie a impressora numa base firme e pesada.','Se tiver Klipper ou impressora com input shaping, rode a calibração de ressonância.'],
+    valores:'Parede externa: 40–60% da velocidade das internas'},
+  {id:'z-banding',nome:'Listras horizontais (Z-banding)',cat:'Qualidade de superfície',sint:'Faixas regulares ao longo da altura da peça.',
+    causas:['Fuso Z torto ou sujo','Altura de camada que não é múltipla do passo do motor','Temperatura da mesa oscilando'],
+    sol:['Limpe e lubrifique o fuso Z.','Use alturas de camada múltiplas de 0,04 mm (0,12 / 0,16 / 0,20 / 0,28).','Confira se o acoplador do motor Z está alinhado.'],
+    valores:'Camadas "mágicas": 0,08 · 0,12 · 0,16 · 0,20 · 0,24 · 0,28 mm'},
+  {id:'bolhas',nome:'Bolinhas e espinhas (zits/blobs)',cat:'Qualidade de superfície',sint:'Pequenos pontos ou caroços na superfície, geralmente na costura.',
+    causas:['Pressão no bico nos inícios e fins de perímetro','Retração/escorrimento','Costura (seam) mal posicionada'],
+    sol:['Posicione a costura em "alinhada" ou "traseira" no fatiador.','Ajuste a retração e ative o "wipe" (limpeza).','Calibre o Pressure Advance / Linear Advance.'],
+    valores:'Pressure Advance: 0,02–0,08 (direct) · 0,3–0,8 (bowden)'},
+  {id:'topo-buracos',nome:'Buracos no topo (pillowing)',cat:'Qualidade de superfície',sint:'A superfície superior fica com buracos ou "almofadada".',
+    causas:['Poucas camadas de topo','Preenchimento baixo','Ventoinha fraca'],
+    sol:['Aumente as camadas de topo para cobrir ao menos 0,8–1,0 mm.','Aumente o preenchimento ou use o padrão gyroid.','Aumente a ventoinha nas camadas de topo.','Ative "ironing" (passar a ferro) para topos lisos.'],
+    valores:'Topo: ≥ 0,8 mm de espessura (4 camadas de 0,2)'},
+  {id:'pontes',nome:'Pontes caídas',cat:'Estrutura',sint:'Trechos sem apoio ficam pendurados, caídos ou com fios soltos.',
+    causas:['Ventoinha baixa','Velocidade de ponte inadequada','Temperatura alta'],
+    sol:['Ventoinha em 100% nas pontes (PLA).','Use velocidade de ponte entre 20 e 40 mm/s.','Reduza a temperatura em 5 °C.','Para vãos longos, ative suportes.'],
+    valores:'Ponte: 20–40 mm/s · ventoinha 100% (PLA)'},
+  {id:'balancos',nome:'Balanços enrolando (overhangs)',cat:'Estrutura',sint:'Partes inclinadas enrolam para cima ou ficam feias.',
+    causas:['Ângulo acima de ~45–50° sem suporte','Pouca ventoinha','Velocidade alta nos balanços'],
+    sol:['Ative suportes para ângulos acima de 45–50°.','Aumente a ventoinha.','Reduza a velocidade em balanços (função "overhang speed").','Gire o modelo para reduzir os balanços.'],
+    valores:'Limite típico sem suporte: 45° (PETG) a 50° (PLA)'},
+  {id:'delaminacao',nome:'Camadas se separando (delaminação)',cat:'Estrutura',sint:'A peça racha entre camadas ou quebra fácil na linha das camadas.',
+    causas:['Temperatura baixa','Ventoinha alta demais (ABS/ASA/PETG)','Correntes de ar','Camadas muito altas para o bico'],
+    sol:['Aumente a temperatura em 5–10 °C.','Reduza a ventoinha.','Imprima em ambiente fechado para materiais técnicos.','Use camada de no máximo 75% do diâmetro do bico.'],
+    valores:'Camada máx.: 0,30 mm no bico 0,4'},
+  {id:'gruda-demais',nome:'Peça grudada demais na mesa',cat:'Primeira camada',sint:'Não consegue tirar a peça ou a mesa arranca pedaços.',
+    causas:['PETG em PEI liso sem separador','Bico muito perto','Mesa quente na hora de remover'],
+    sol:['Espere a mesa esfriar totalmente antes de remover.','Para PETG use cola bastão como separador.','Suba o Z-offset em 0,02–0,05 mm.','Use mesa flexível e entorte levemente.'],
+    valores:'Remova com a mesa abaixo de 30 °C'},
+  {id:'espaguete',nome:'Espaguete (impressão solta)',cat:'Primeira camada',sint:'A peça soltou e a impressora continuou fazendo um emaranhado de fios.',
+    causas:['Pouca adesão','Peça alta e fina balançando','Bico batendo na peça'],
+    sol:['Siga as soluções de "Primeira camada não gruda".','Use brim em peças altas e finas.','Ative z-hop.','Oriente a peça para ter a maior base possível na mesa.'],
+    valores:'Brim: 5–8 mm em peças com altura > 3× a base'},
+  {id:'umido',nome:'Filamento úmido',cat:'Material',sint:'Estalos e bolhas ao imprimir, muitos fios, superfície áspera e peça fraca.',
+    causas:['Filamento guardado sem proteção (especialmente PETG, TPU e Nylon)'],
+    sol:['Seque o filamento em secadora ou forno com termômetro (veja a temperatura do material).','Guarde em saco hermético com sílica.','Imprima Nylon e TPU direto da secadora.'],
+    valores:'PLA 45–50 °C · PETG 65 °C · Nylon 70–80 °C'},
+  {id:'heat-creep',nome:'Heat creep (entope no meio)',cat:'Extrusão',sint:'Imprime bem no começo e entope depois de um tempo, principalmente com PLA.',
+    causas:['Ventoinha do dissipador fraca ou parada','Ambiente muito quente ou impressora fechada com PLA','Retrações excessivas'],
+    sol:['Confira a ventoinha do dissipador (deve girar sempre).','Ao imprimir PLA em impressora fechada, abra a porta/tampa.','Reduza o número e o comprimento das retrações.'],
+    valores:'PLA em impressora fechada: abra a tampa'},
+  {id:'suporte-dificil',nome:'Suporte difícil de remover',cat:'Estrutura',sint:'O suporte fica fundido à peça e arranca pedaços ao remover.',
+    causas:['Distância Z do suporte pequena','Densidade de interface alta','Temperatura alta'],
+    sol:['Aumente a distância Z do suporte para 0,2–0,25 mm.','Use suportes em árvore (tree).','Reduza a densidade da interface.'],
+    valores:'Distância Z: 1 camada (0,2 mm) · Árvore para figuras'},
+  {id:'costura',nome:'Costura visível (seam)',cat:'Qualidade de superfície',sint:'Uma linha vertical aparente na peça.',
+    causas:['Posição da costura aleatória ou na frente','Pressure advance descalibrado'],
+    sol:['Posicione a costura "atrás" ou em "cantos ocultos".','Calibre o Pressure/Linear Advance.','Ative "scarf seam" se o seu fatiador tiver.'],
+    valores:'Costura: alinhada / traseira'},
+  {id:'medidas',nome:'Medidas erradas (encaixes não fecham)',cat:'Mecânica',sint:'Furos menores e peças maiores que o projeto; encaixes não entram.',
+    causas:['Fluxo alto','Contração do material','Pé de elefante','Falta de folga no projeto'],
+    sol:['Calibre o fluxo.','Use a calculadora de precisão dimensional (Calibração).','Projete folga de 0,2–0,3 mm entre peças que encaixam.','Use compensação de furos (XY hole compensation) no fatiador.'],
+    valores:'Folga de encaixe: 0,2–0,3 mm'},
+  {id:'bico-arrasta',nome:'Bico raspando na peça',cat:'Mecânica',sint:'Marcas de arraste no topo e barulho do bico batendo.',
+    causas:['Sobre-extrusão','Cantos levantando','Sem z-hop'],
+    sol:['Ative z-hop de 0,2–0,4 mm.','Calibre o fluxo.','Resolva o empenamento (veja "Empenamento").'],
+    valores:'Z-hop: 0,2–0,4 mm'}
+];
+
+/* Guias práticos */
+const GUIAS=[
+  {id:'primeira',nome:'Sua primeira impressão perfeita',icone:'🚀',tempo:'10 min',passos:['Limpe a mesa com água e detergente neutro (ou álcool isopropílico) e não toque mais na superfície.','Nivele a mesa (ou rode o nivelamento automático).','Carregue o filamento aquecendo o bico na temperatura indicada pelo fabricante.','No fatiador, escolha o perfil da sua impressora e do filamento.','Fatie com qualidade Normal (0,20 mm), 15% de preenchimento e suportes automáticos.','Acompanhe a primeira camada: as linhas devem ficar levemente achatadas e coladas umas nas outras.','Ao terminar, espere a mesa esfriar antes de remover a peça.']},
+  {id:'fatiador',nome:'Entendendo o fatiador',icone:'🧩',tempo:'8 min',passos:['Altura de camada: quanto menor, mais detalhe e mais tempo. 0,20 mm é o padrão.','Paredes (perímetros): definem a resistência externa. 2 para decoração, 3–4 para peças funcionais.','Preenchimento: 10–20% para decoração, 30–50% para peças que levam esforço. Gyroid é ótimo para tudo.','Suportes: necessários em balanços acima de ~45–50°. Suportes em árvore são mais fáceis de remover em figuras.','Adesão: saia (skirt) só limpa o bico; brim segura cantos; raft é para casos extremos.','Velocidade: paredes externas mais lentas deixam a superfície mais bonita.']},
+  {id:'secagem',nome:'Como secar e guardar filamentos',icone:'💧',tempo:'5 min',passos:['Sinais de umidade: estalos ao imprimir, fios, bolhas e peças frágeis.','Use secadora de filamento ou forno com termômetro (fornos domésticos oscilam muito: cuidado).','Temperaturas: PLA 45–50 °C, PETG 65 °C, ABS/ASA 80 °C, TPU 50–55 °C, Nylon 70–80 °C.','Tempo: de 4 a 12 horas, dependendo do material e da umidade.','Guarde em saco hermético ou caixa com sílica gel.','Nylon e TPU: imprima direto da secadora.']},
+  {id:'suportes',nome:'Suportes sem dor de cabeça',icone:'🌳',tempo:'6 min',passos:['Gire a peça para que a maior parte das inclinações fique abaixo de 45–50°.','Use suportes em árvore (tree) para bonecos e figuras: gastam menos material e saem mais fácil.','Distância Z do suporte: 1 camada (0,2 mm) para PLA.','Ative "suporte só tocando a mesa" quando possível.','Pinte suportes manualmente no fatiador apenas onde for necessário.','Remova os suportes com alicate de corte e estilete, com a peça fria.']},
+  {id:'manutencao',nome:'Manutenção preventiva',icone:'🧰',tempo:'7 min',passos:['A cada impressão: limpe a mesa e observe a primeira camada.','Semanal: limpe o bico com escova de latão e confira o filamento.','Mensal: tensione as correias, aperte parafusos e limpe as engrenagens da extrusora.','A cada 3 meses: lubrifique os fusos e guias e troque o bico se estiver gasto.','Sempre: mantenha o firmware e o fatiador atualizados.']},
+  {id:'trocar-bico',nome:'Como trocar o bico',icone:'🔩',tempo:'5 min',passos:['Aqueça o hotend na temperatura de impressão (o bico só deve ser apertado e solto a quente).','Segure o bloco aquecedor com uma chave e desrosqueie o bico com a outra.','Rosqueie o bico novo até encostar e volte 1/4 de volta.','Com o hotend quente, dê o aperto final (firme, sem exagero).','Refaça o Z-offset e uma impressão de teste.']},
+  {id:'precificar',nome:'Quanto cobrar pela peça',icone:'💰',tempo:'4 min',passos:['Custo de material = gramas × (preço do kg ÷ 1000).','Energia = potência (kW) × horas × tarifa (R$/kWh).','Some desgaste da impressora, falhas (10–15%), mão de obra e embalagem.','Aplique sua margem e a taxa da plataforma de venda.','O Planejamento do PrintMaster já calcula material e energia para você.']}
+];
+
+/* Checklist "Impressão Sem Erros" */
+const CHECKLIST=['Mesa limpa (sem gordura dos dedos)','Mesa nivelada / calibrada','Filamento seco e sem nós no carretel','Bico limpo, sem resíduos','Temperaturas conferidas para o material','Fatiado com o perfil da impressora certa','Suportes e adesão revisados','Primeira camada acompanhada nos primeiros minutos'];
+
+const DICAS=['Altura de camada múltipla de 0,04 mm (0,12 · 0,16 · 0,20 · 0,28) evita listras em muitas impressoras.','PETG gruda demais no PEI liso: use cola bastão como separador.','Gyroid é um ótimo preenchimento para quase tudo: forte em todas as direções.','Filamento estalando ao imprimir = umidade. Seque antes de continuar.','Paredes contam mais para a resistência do que o preenchimento.','Para encaixes, deixe folga de 0,2–0,3 mm no projeto.','Imprimir ABS/ASA aberto quase sempre empena: use uma impressora fechada.','Suportes em árvore economizam material e saem mais fácil em bonecos.'];
+
+'use strict';
+/* Passo a passo exibido na página "Como usar" (gerado por guia/gerar.py) */
+const COMO_USAR=[{"id": "acesso", "icone": "🔑", "titulo": "Acesse sua conta", "pagina": null, "resumo": "Entre com seu nome e e-mail. No primeiro acesso o painel é criado do zero, só para você.", "passos": ["Abra o arquivo do PrintMaster 3D no navegador (Chrome, Edge, Safari ou Firefox), no computador ou no celular.", "Digite seu nome e seu e-mail e clique em \"Entrar\".", "Pronto! Use sempre o mesmo e-mail para encontrar seus planos, favoritos e configurações."], "dica": "Seus dados ficam salvos no próprio aparelho. Para usar em outro computador, faça um backup em Ajustes."}, {"id": "inicio", "icone": "🏠", "titulo": "Início: seu painel", "pagina": "inicio", "resumo": "A tela inicial mostra o resumo de tudo e os atalhos mais usados.", "passos": ["No topo, use \"Abrir STL / 3MF\" para começar um planejamento com o seu modelo, ou \"Planejar por medidas\" se ainda não tiver o arquivo.", "Os cartões mostram sua impressora, os planos salvos, o progresso da calibração e os favoritos.", "\"Impressão Sem Erros\" é um checklist para conferir antes de cada impressão importante: marque cada item.", "Os botões grandes no fim da página levam direto para Perfis, Filamentos, Falhas, Calibração e Guias.", "No alto da tela, os atalhos Configura, Planeja, Otimiza e Resolve levam às quatro áreas principais."], "dica": "Comece escolhendo a sua impressora em \"Minha impressora › Trocar\": todos os cálculos usam as medidas e os limites dela."}, {"id": "impressora", "icone": "🖨️", "titulo": "Escolha a sua impressora", "pagina": "impressoras", "resumo": "Selecione a sua impressora para que tamanho da mesa, velocidades e temperaturas fiquem certos.", "passos": ["Abra \"Impressoras\" no menu.", "Encontre a sua (Bambu Lab, Creality, Prusa, Anycubic, Elegoo, Voron...) e clique em \"Usar esta\".", "Se a sua não estiver na lista ou tiver modificações, clique em \"Adicionar impressora\" e informe tamanho da mesa, tipo de extrusora, velocidade e temperatura máxima do bico."], "dica": "Não sabe o fluxo do hotend? Use 10–15 mm³/s para hotends comuns e 20–32 mm³/s para os de alto fluxo."}, {"id": "abrir", "icone": "📂", "titulo": "Planejamento: abra o seu modelo", "pagina": "planejamento", "resumo": "Abra o arquivo da peça para ver em 3D e receber tempo, filamento, custo e o perfil completo.", "passos": ["Abra \"Planejamento\" e clique em \"Abrir STL / 3MF\", ou arraste o arquivo para a área do visualizador.", "Formatos aceitos: STL, 3MF (Bambu Studio, Orca, PrusaSlicer, Cura) e OBJ.", "Gire a visão arrastando com o mouse (ou o dedo) e use a rodinha (ou pinça) para dar zoom.", "Os botões ao lado do visualizador voltam à vista inicial, giram sozinhos, enquadram a peça e mostram ou escondem as medidas.", "A peça aparece verde quando cabe na mesa e vermelha quando não cabe.", "Ainda não tem o arquivo? Digite as medidas X, Y e Z e o tipo de peça para ter uma estimativa."], "dica": "Projetos 3MF guardam as cores de cada parte: a peça aparece colorida igual no seu fatiador."}, {"id": "placas", "icone": "🧩", "titulo": "Projetos com várias placas", "pagina": "planejamento", "resumo": "Projetos do Bambu Studio e do Orca podem vir divididos em várias placas (peças para imprimir em vezes diferentes).", "passos": ["Quando o projeto tem mais de uma placa, aparece o quadro \"Este projeto tem X placas\" com a miniatura de cada uma.", "Clique na placa que você vai imprimir: o visualizador, o tempo e o filamento passam a ser só daquela placa.", "Clique em \"Todas\" para ver o projeto inteiro e saber o total de tempo e de filamento."], "dica": "Use \"Todas\" para fazer o orçamento do boneco completo e cada placa para planejar cada impressão."}, {"id": "editar", "icone": "✏️", "titulo": "Edite o modelo", "pagina": "planejamento", "resumo": "Ajuste tamanho, posição e orientação da peça antes de planejar.", "passos": ["Tamanho: digite a medida em X, Y ou Z. Com o cadeado 🔒 fechado, a proporção é mantida.", "Escala: digite a porcentagem ou use os atalhos 50%, 100%, 150% e 200%.", "Girar: gire 90° em X, Y ou Z (ou 45° em Z) para deitar ou levantar a peça.", "\"Deitar na maior face\" apoia a peça no lado plano maior, o que geralmente evita suportes.", "\"Caber na mesa\" reduz e gira a peça automaticamente para caber na sua impressora.", "Arquivo minúsculo? Ele foi feito em centímetros ou polegadas: use \"Estava em cm\" ou \"Estava em polegadas\".", "\"Restaurar original\" desfaz tudo e \"Baixar STL editado\" salva a peça como ficou."], "dica": "Cada mudança atualiza na hora o tempo, o filamento, o custo e os suportes."}, {"id": "perfil", "icone": "⚙️", "titulo": "Configure o perfil de impressão", "pagina": "planejamento", "resumo": "Escolha como a peça será impressa e veja as estimativas mudarem na hora.", "passos": ["Em \"Configuração do Perfil\", escolha impressora, bico e filamento.", "Em \"Tipo de peça\", escolha entre decorativa, funcional, miniatura, protótipo ou vaso (modo espiral).", "Ajuste o preenchimento na barra (15% é ótimo para decoração; 30–50% para peças que levam esforço).", "Suportes: deixe em \"Automático\" para o PrintMaster decidir pelos ângulos do modelo.", "Adesão: em \"Automática\" o PrintMaster escolhe saia ou brim conforme a peça e o material.", "Em \"Qualidade\", troque entre Rascunho, Normal, Alta e Ultra (altura de camada).", "Confira as estimativas: gramas de filamento, custo, energia e tempo de cada etapa.", "Leia \"Avisos e recomendações\": eles alertam sobre empenamento, bico endurecido, tamanho da mesa e mais."], "dica": "O custo usa o preço do seu filamento e a sua tarifa de energia. Ajuste os dois em \"Ajustes\"."}, {"id": "fatiamento", "icone": "🍰", "titulo": "Veja camada por camada", "pagina": "planejamento", "resumo": "A aba \"Fatiamento\" mostra como a peça vai sendo construída.", "passos": ["No visualizador, clique em \"Fatiamento\".", "Arraste a barra para escolher a camada: a linha branca mostra a camada atual e a altura em mm.", "Use para ver onde começam os balanços e as partes que vão precisar de suporte."], "dica": "Volte para a aba \"3D\" para ver a peça inteira de novo."}, {"id": "plano", "icone": "▶️", "titulo": "Gere o plano de impressão", "pagina": "planejamento", "resumo": "O plano reúne todas as configurações para você copiar no seu fatiador.", "passos": ["Clique em \"Gerar Plano de Impressão\".", "Dê um nome para a peça e confira o resumo: tempo, filamento, custo e camadas.", "Os 9 grupos (qualidade, paredes, preenchimento, velocidade, temperatura, resfriamento, retração, suporte e adesão) trazem os valores certos para a sua combinação.", "Baixe o \"Perfil PrusaSlicer (.ini)\" para importar direto no PrusaSlicer (Arquivo › Importar › Importar configuração).", "Para Cura, Orca e Bambu Studio, baixe a \"ficha (.txt)\" ou copie e digite os valores.", "Use o checklist \"Antes de imprimir\" e clique em \"Salvar plano\" para guardar nos Favoritos."], "dica": "Os tempos são estimativas: confira sempre no seu fatiador, que faz o cálculo final."}, {"id": "filamentos", "icone": "🧵", "titulo": "Filamentos", "pagina": "filamentos", "resumo": "Tudo sobre cada material: temperaturas, ventoinha, retração, secagem e dicas.", "passos": ["Abra \"Filamentos\" para ver a tabela comparativa de todos os materiais.", "Clique em um material para ver os detalhes completos e as dicas.", "Informe quanto você paga pelo quilo e clique em \"Salvar preço\": os custos passam a usar o seu valor.", "Clique em \"Usar no planejamento\" para aplicar o material na hora."], "dica": "Filamento estalando ao imprimir é sinal de umidade: veja a temperatura de secagem de cada material."}, {"id": "configuracoes", "icone": "🛠️", "titulo": "Configurações (perfil completo)", "pagina": "configuracoes", "resumo": "O perfil completo para o fatiador, mesmo sem abrir um modelo.", "passos": ["Abra \"Configurações\" (ou o atalho \"Configura\" no topo).", "Escolha impressora, bico, filamento, tipo de peça, preenchimento e qualidade.", "Todos os parâmetros aparecem organizados por grupo e mudam na hora.", "Use \"Copiar\", \"Ficha .txt\" ou \"Perfil PrusaSlicer (.ini)\" para levar para o seu fatiador."], "dica": "Ótimo para criar perfis base para cada material e deixar salvo no seu fatiador."}, {"id": "perfis", "icone": "📚", "titulo": "Perfis prontos", "pagina": "perfis", "resumo": "10 perfis prontos para as situações mais comuns, calculados para a sua impressora.", "passos": ["Abra \"Perfis Prontos\".", "Veja em cada cartão o material, a camada, as temperaturas, a velocidade e o tempo de um cubo de teste.", "Clique em \"Aplicar perfil\": o Planejamento abre com tudo configurado.", "Marque a ⭐ nos que você mais usa."], "dica": "\"Miniatura Detalhada\" é ideal para bonecos e colecionáveis; \"Vaso em Espiral\" para vasos e luminárias."}, {"id": "falhas", "icone": "🚑", "titulo": "Falhas e Soluções", "pagina": "falhas", "resumo": "Mais de 20 problemas comuns com causas e soluções em ordem.", "passos": ["Abra \"Falhas e Soluções\" (ou o atalho \"Resolve\").", "Digite o que está acontecendo na busca (ex.: \"fios\", \"não gruda\", \"entupido\") ou filtre por categoria.", "Clique no problema para ver o sintoma, as causas prováveis e as soluções.", "Siga as soluções na ordem, testando uma de cada vez.", "Os valores de referência no fim de cada problema ajudam a acertar o ajuste."], "dica": "Mude uma configuração por vez: assim você descobre exatamente o que resolveu."}, {"id": "calibracao", "icone": "🎯", "titulo": "Calibração", "pagina": "calibracao", "resumo": "8 etapas para deixar sua impressora no ponto, com calculadoras que fazem as contas.", "passos": ["Abra \"Calibração\" (ou o atalho \"Otimiza\") e siga na ordem.", "Nivelamento e Z-offset: siga o passo a passo com uma folha de papel.", "E-steps / Rotation distance: preencha as medidas e copie o comando pronto (Marlin ou Klipper).", "Fluxo: imprima um cubo de parede única, meça as paredes e veja o novo fluxo.", "Torre de temperatura: veja as temperaturas de cada bloco para o seu filamento.", "Retração, Pressure Advance, precisão das medidas e primeira camada completam a calibração.", "Clique em \"Marcar como feito\" em cada etapa para acompanhar o progresso."], "dica": "Calibre de novo sempre que trocar o bico, a marca do filamento ou fizer manutenção."}, {"id": "guias", "icone": "📖", "titulo": "Guias e Tutoriais", "pagina": "guias", "resumo": "Passo a passo prático para imprimir melhor.", "passos": ["Abra \"Guias e Tutoriais\".", "Clique em um guia para abrir: primeira impressão, fatiador, secagem, suportes, manutenção, troca de bico e precificação.", "Favorite os guias que quiser consultar depois."], "dica": "Comece pelo guia \"Sua primeira impressão perfeita\"."}, {"id": "favoritos", "icone": "⭐", "titulo": "Favoritos e planos salvos", "pagina": "favoritos", "resumo": "Seus planos salvos e tudo o que você marcou com estrela.", "passos": ["Abra \"Favoritos\".", "Em \"Planos salvos\", clique em \"Abrir\" para voltar a um planejamento ou exclua os que não usa mais.", "Abaixo ficam as falhas, os guias, os perfis e os filamentos favoritados."], "dica": "Salve um plano para cada peça que você vende: na próxima vez é só abrir e imprimir."}, {"id": "ajustes", "icone": "🎛️", "titulo": "Ajustes e backup", "pagina": "ajustes", "resumo": "Tarifa de energia, preço dos filamentos e backup dos seus dados.", "passos": ["Abra \"Ajustes\" no fim do menu.", "Informe a tarifa de energia (está na sua conta de luz: valor total ÷ kWh consumidos).", "Informe o preço por quilo de cada filamento que você usa.", "Clique em \"Baixar backup\" de vez em quando, para não perder nada.", "Em outro aparelho, entre com o mesmo e-mail e use \"Restaurar\"."], "dica": "Seus modelos 3D ficam guardados no navegador; o backup leva planos, favoritos, calibração e ajustes."}];
+
+'use strict';
+/* =====================================================================
+   MOTOR DO PRINTMASTER 3D
+===================================================================== */
+const TMAX={ender3v2:250,ender3v3se:260,mk4:290,mini:280,kobra2:260};
+PRINTERS.forEach(p=>{p.tmax=p.tmax||TMAX[p.id]||300});
+
+/* centraliza em X/Y e apoia na mesa (Z mínimo = 0) */
+function normalizar(pos){
+  let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9;
+  for(let i=0;i<pos.length;i+=3){const x=pos[i],y=pos[i+1],z=pos[i+2];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z}
+  const cx=(x0+x1)/2,cy=(y0+y1)/2;
+  for(let i=0;i<pos.length;i+=3){pos[i]-=cx;pos[i+1]-=cy;pos[i+2]-=z0}
+  return pos;
+}
+/* gira 90° em torno de um eixo */
+function girar(pos,eixo){
+  for(let i=0;i<pos.length;i+=3){const x=pos[i],y=pos[i+1],z=pos[i+2];
+    if(eixo==='x'){pos[i+1]=-z;pos[i+2]=y}else if(eixo==='y'){pos[i]=z;pos[i+2]=-x}else{pos[i]=-y;pos[i+1]=x}}
+  return normalizar(pos);
+}
+/* análise geométrica: medidas, volume, área, balanços e área de apoio */
+function analisar(pos,angulo=50){
+  let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9;
+  for(let i=0;i<pos.length;i+=3){const x=pos[i],y=pos[i+1],z=pos[i+2];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z}
+  const sinA=Math.sin(angulo*Math.PI/180);
+  let vol=0,area=0,ovArea=0,supVol=0,base=0;
+  for(let i=0;i<pos.length;i+=9){
+    const ax=pos[i],ay=pos[i+1],az=pos[i+2],bx=pos[i+3],by=pos[i+4],bz=pos[i+5],cx=pos[i+6],cy=pos[i+7],cz=pos[i+8];
+    const ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az;
+    const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const len=Math.hypot(nx,ny,nz);if(!len)continue;
+    const a=len/2;area+=a;
+    vol+=(ax*(by*cz-bz*cy)-ay*(bx*cz-bz*cx)+az*(bx*cy-by*cx))/6;
+    const down=-nz/len,zmin=Math.min(az,bz,cz),zmax=Math.max(az,bz,cz);
+    if(down>0.985&&zmax<z0+0.25)base+=a;
+    else if(down>sinA&&zmin>z0+0.4){const pa=a*down;ovArea+=pa;supVol+=pa*((az+bz+cz)/3-z0)}
+  }
+  return {x:x1-x0,y:y1-y0,z:z1-z0,vol:Math.abs(vol),area,ovArea,supVol,base,tris:pos.length/9,fromSTL:true};
+}
+function geoManual(x,y,z,forma){
+  const f=(FORMAS[forma]||FORMAS.media).f;const vol=x*y*z*f;
+  const area=2*(x*y+y*z+x*z)*(forma==='figura'?1.6:forma==='media'?1.25:1);
+  return {x,y,z,vol,area,ovArea:0,supVol:0,base:x*y*f,tris:0,fromSTL:false,forma};
+}
+
+/* ---------- Planejamento ---------- */
+const r1=v=>Math.round(v*10)/10, r2=v=>Math.round(v*100)/100;
+function planejar(inp){
+  const P=inp.printer,F=inp.fil,Q=QUALIDADES[inp.qual]||QUALIDADES.normal,U=USOS[inp.uso]||USOS.decorativa,g=inp.geo,cfg=inp.cfg||{};
+  const vaso=inp.uso==='vaso',bico=P.bico,lw=r2(bico*1.05);
+  const lh=r2(Math.min(Q.lh,bico*0.75)),first=r2(Math.min(0.3,Math.max(0.2,lh)));
+  const walls=vaso?1:U.walls,topN=vaso?0:Math.ceil(0.8/lh-1e-9),botN=vaso?3:Math.ceil(0.6/lh-1e-9);
+  const infill=vaso?0:Math.max(0,Math.min(100,+inp.infill||0));
+  const padrao=vaso?'—':(infill>=50?'grid':U.padrao);
+  /* velocidades limitadas pela impressora, pelo material e pelo fluxo do hotend */
+  const maxFlow=Math.min(P.fluxo,F.fluxo);
+  const capF=maxFlow/(lh*lw);
+  let base=Math.min(P.vel,F.velMax)*Q.vel;
+  const inner=Math.round(Math.min(base,capF)),outer=Math.round(Math.min(base*0.6,capF)),infS=Math.round(Math.min(base*1.2,F.velMax*1.1,capF*1.0));
+  const firstS=Math.round(Math.max(15,Math.min(50,base*0.25,F.velMax))),travel=Math.round(Math.min(P.viagem,F.id==='tpu'?150:P.viagem));
+  const bridgeS=Math.round(Math.min(40,inner)),supS=Math.round(Math.min(inner*0.8,capF));
+  const volRate=r1(inner*lh*lw);
+  /* temperaturas */
+  let tN=F.tRec+(volRate>15?10:volRate>9?5:0);tN=Math.min(tN,F.tMax,P.tmax);
+  const tN1=Math.min(tN+5,F.tMax,P.tmax),tB=F.bRec,tB1=Math.min(F.bRec+5,F.bMax);
+  /* retração */
+  const [rl,rs]=P.drive==='direct'?F.retD:F.retB;const zhop=F.id==='petg'?0.2:(F.id==='tpu'?0:0.0);
+  /* suportes */
+  const needSup=g.fromSTL?(g.ovArea>Math.max(25,g.area*0.004)):(g.forma==='figura');
+  const supOn=!vaso&&(inp.sup==='on'||(inp.sup==='auto'&&needSup));
+  const tree=inp.uso==='miniatura'||g.forma==='figura'||(g.fromSTL&&g.ovArea>g.area*0.05);
+  /* adesão recomendada */
+  const altoFino=g.z>3*Math.max(1,Math.min(g.x,g.y));
+  const baseFraca=g.fromSTL&&g.base<Math.min(400,g.x*g.y*0.15);
+  let adesRec=F.fechada||altoFino||baseFraca?'brim':'saia';if(F.id==='tpu')adesRec='saia';
+  const ades=inp.ades==='auto'?adesRec:inp.ades;
+  /* volumes de material (mm³) */
+  const V=g.vol,A=g.area;
+  const shell=Math.min(V,A*walls*lw*(vaso?0.5:1));
+  const infV=Math.max(0,V-shell)*infill/100;
+  const supV=supOn?(g.fromSTL?g.supVol*0.15:V*0.12)*(tree?0.7:1):0;
+  const per=2*(g.x+g.y);
+  const adV=ades==='saia'?(per+60)*lw*first:ades==='brim'?per*6*first+(per+60)*lw*first*0:ades==='raft'?(g.x+10)*(g.y+10)*0.9*0.55:0;
+  const total=shell+infV+supV+adV;
+  const gramas=total/1000*F.dens,metros=total/(Math.PI*0.875*0.875)/1000;
+  const camadas=Math.max(1,Math.ceil((g.z-first)/lh-1e-9)+1);
+  /* tempo (s) */
+  const eff=P.acel>=4000?0.75:P.acel>=2000?0.65:0.55;
+  const shellRate=((outer+inner)/2)*lh*lw*eff,infRate=infS*lh*lw*Math.min(0.9,eff+0.1),supRate=supS*lh*lw*eff*0.9,adRate=firstS*first*lw*0.8;
+  const tParede=shell/shellRate,tInf=infV?infV/infRate:0,tSup=supV?supV/supRate:0,tAd=adV?adV/adRate:0;
+  const tCam=camadas*(vaso?0.4:P.overhead*(supOn?1.3:1));
+  const tAquec=F.bRec>=90?420:240;
+  const seg=tParede+tInf+tSup+tAd+tCam+tAquec;
+  /* energia e custo */
+  const kwh=P.watts/1000*(seg/3600)*(F.bRec>=90?1.35:1);
+  const precoKg=+(cfg.precos&&cfg.precos[F.id])||F.preco;
+  const custoMat=gramas*precoKg/1000,custoEn=kwh*(+cfg.kwh||0.95);
+  /* avisos */
+  const av=[];
+  const cabe=(g.x<=P.x&&g.y<=P.y)||(g.y<=P.x&&g.x<=P.y);
+  if(!cabe||g.z>P.z)av.push(['erro',`A peça (${r1(g.x)}×${r1(g.y)}×${r1(g.z)} mm) não cabe na mesa da ${P.nome} (${P.x}×${P.y}×${P.z} mm). Reduza a escala ou divida o modelo.`]);
+  if(F.fechada&&!P.fechada)av.push(['alerta',`${F.nome} empena com correntes de ar: use impressora fechada ou improvise uma caixa ao redor.`]);
+  if(F.hard&&!P.hard)av.push(['alerta',`${F.nome} desgasta bico de latão: instale um bico endurecido antes de imprimir.`]);
+  if(F.direct&&P.drive!=='direct')av.push(['alerta',`${F.nome} é difícil em extrusora bowden: imprima bem devagar (15–20 mm/s) e com retração mínima.`]);
+  if(F.tRec>P.tmax-5)av.push(['erro',`A ${P.nome} trabalha até ~${P.tmax} °C de bico; ${F.nome} pede ${F.tMin}–${F.tMax} °C. É preciso hotend all-metal.`]);
+  if(F.id==='abs'||F.id==='asa')av.push(['info','ABS/ASA liberam fumaça com odor: imprima em local ventilado.']);
+  if(F.id==='petg')av.push(['info','PETG gruda demais em PEI liso: use cola bastão como separador.']);
+  if(F.id==='nylon')av.push(['info','Seque o Nylon antes de imprimir (70–80 °C por 8–12 h).']);
+  if(supOn&&g.fromSTL)av.push(['info',`Detectamos ${r1(g.ovArea/100)} cm² de balanços acima de ${F.angulo}°: suportes ${tree?'em árvore':'normais'} ativados.`]);
+  if(!supOn&&needSup&&!vaso)av.push(['alerta','O modelo tem balanços que provavelmente precisam de suporte.']);
+  if(ades!==adesRec&&inp.ades!=='auto'&&adesRec==='brim')av.push(['alerta','Recomendamos brim (aba) para esta peça/material, para evitar que solte ou empene.']);
+  if(vaso&&g.fromSTL&&g.tris>0)av.push(['info','Modo vaso: o modelo deve ser uma peça única, sem tampa no topo. Suportes desativados.']);
+  if(lh!==Q.lh)av.push(['info',`Altura de camada ajustada para ${lh} mm (máximo de 75% do bico).`]);
+  return {lh,first,lw,walls,topN,botN,infill,padrao,vaso,inner,outer,infS,firstS,travel,bridgeS,supS,volRate,maxFlow,tN,tN1,tB,tB1,fan:F.fan,fanMin:F.fanMin,rl,rs,zhop,supOn,tree,needSup,ades,adesRec,
+    vol:{shell,infV,supV,adV,total},gramas,metros,camadas,seg,tempos:{tParede,tInf,tSup,tAd,tCam,tAquec},kwh,custoMat,custoEn,custo:custoMat+custoEn,precoKg,av,P,F,Q,U,g,angulo:F.angulo};
+}
+const fmtTempo=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.round((s%3600)/60);return h?`${h}h ${String(m).padStart(2,'0')}min`:`${m} min`};
+const fmtNum=(v,d=1)=>(+v||0).toLocaleString('pt-BR',{maximumFractionDigits:d,minimumFractionDigits:0});
+const fmtR=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+
+/* ---------- Perfil completo (grupos de parâmetros) ---------- */
+function perfilGrupos(r){
+  return [
+    ['Qualidade',[['Altura de camada',r.lh+' mm'],['Primeira camada',r.first+' mm'],['Largura de linha',r.lw+' mm'],['Bico',r.P.bico+' mm']]],
+    ['Paredes e topo',[['Paredes (perímetros)',r.walls],['Camadas de topo',r.topN],['Camadas de base',r.botN],['Costura','Alinhada / traseira'],['Modo vaso (espiral)',r.vaso?'Ligado':'Desligado']]],
+    ['Preenchimento',[['Densidade',r.infill+'%'],['Padrão',r.padrao]]],
+    ['Velocidade',[['Parede externa',r.outer+' mm/s'],['Paredes internas',r.inner+' mm/s'],['Preenchimento',r.infS+' mm/s'],['Primeira camada',r.firstS+' mm/s'],['Pontes',r.bridgeS+' mm/s'],['Deslocamento',r.travel+' mm/s'],['Fluxo máximo',r.maxFlow+' mm³/s']]],
+    ['Temperatura',[['Bico',r.tN+' °C'],['Bico (1ª camada)',r.tN1+' °C'],['Mesa',r.tB+' °C'],['Mesa (1ª camada)',r.tB1+' °C'],['Faixa do material',`${r.F.tMin}–${r.F.tMax} °C`]]],
+    ['Resfriamento',[['Ventoinha da peça',r.fan+'%'],['Ventoinha mínima',r.fanMin+'%'],['Ventoinha em pontes',(r.fan>=50?100:Math.max(r.fan,30))+'%'],['Desligada nas primeiras',`1 camada`]]],
+    ['Retração',[['Distância',r.rl+' mm'],['Velocidade',r.rs+' mm/s'],['Z-hop',r.zhop?r.zhop+' mm':'Desligado'],['Extrusora',r.P.drive==='direct'?'Direct drive':'Bowden']]],
+    ['Suporte',[['Suportes',r.supOn?'Ligados':'Desligados'],['Tipo',r.supOn?(r.tree?'Árvore (tree/orgânico)':'Normal (grade)'):'—'],['Ângulo limite',r.angulo+'° (da vertical)'],['Distância Z',r.supOn?r.lh+' mm':'—']]],
+    ['Adesão',[['Tipo',ADESOES[r.ades]],['Largura do brim',r.ades==='brim'?'6 mm':'—'],['Camadas de raft',r.ades==='raft'?'2':'—']]]
+  ];
+}
+/* ---------- Exportação PrusaSlicer (.ini) ---------- */
+function exportINI(r,nome){
+  const L=[`# Gerado pelo PrintMaster 3D — ${new Date().toLocaleString('pt-BR')}`,`# ${nome||'Plano de impressão'} | ${r.P.nome} | ${r.F.nome} | ${r.Q.n}`,`# Importe no PrusaSlicer: Arquivo > Importar > Importar configuração`,
+    `layer_height = ${r.lh}`,`first_layer_height = ${r.first}`,`perimeters = ${r.walls}`,`top_solid_layers = ${r.topN}`,`bottom_solid_layers = ${r.botN}`,
+    `fill_density = ${r.infill}%`,`fill_pattern = ${r.padrao==='—'?'gyroid':r.padrao}`,`spiral_vase = ${r.vaso?1:0}`,`seam_position = aligned`,
+    `nozzle_diameter = ${r.P.bico}`,`filament_diameter = 1.75`,`filament_density = ${r.F.dens}`,`filament_cost = ${r2(r.precoKg)}`,
+    `external_perimeter_speed = ${r.outer}`,`perimeter_speed = ${r.inner}`,`infill_speed = ${r.infS}`,`solid_infill_speed = ${r.inner}`,`top_solid_infill_speed = ${r.outer}`,
+    `support_material_speed = ${r.supS}`,`bridge_speed = ${r.bridgeS}`,`first_layer_speed = ${r.firstS}`,`travel_speed = ${r.travel}`,`max_volumetric_speed = ${r.maxFlow}`,
+    `temperature = ${r.tN}`,`first_layer_temperature = ${r.tN1}`,`bed_temperature = ${r.tB}`,`first_layer_bed_temperature = ${r.tB1}`,
+    `fan_always_on = ${r.fan>0?1:0}`,`min_fan_speed = ${r.fanMin}`,`max_fan_speed = ${r.fan}`,`bridge_fan_speed = ${r.fan>=50?100:Math.max(r.fan,30)}`,`disable_fan_first_layers = 1`,
+    `retract_length = ${r.rl}`,`retract_speed = ${r.rs}`,`retract_lift = ${r.zhop}`,
+    `support_material = ${r.supOn?1:0}`,`support_material_auto = 1`,`support_material_threshold = ${90-r.angulo}`,`support_material_style = ${r.tree?'organic':'grid'}`,`support_material_contact_distance = ${r.lh}`,
+    `skirts = ${r.ades==='saia'?1:0}`,`skirt_distance = 3`,`brim_width = ${r.ades==='brim'?6:0}`,`raft_layers = ${r.ades==='raft'?2:0}`];
+  return L.join('\n')+'\n';
+}
+function exportTXT(r,nome,obs){
+  const L=[`PLANO DE IMPRESSÃO — PRINTMASTER 3D`,`${nome||'Peça'}  ·  ${new Date().toLocaleDateString('pt-BR')}`,'',
+    `Impressora: ${r.P.nome}`,`Filamento: ${r.F.nome}`,`Qualidade: ${r.Q.n} · Uso: ${r.U.n}`,
+    `Medidas: ${fmtNum(r.g.x)} × ${fmtNum(r.g.y)} × ${fmtNum(r.g.z)} mm`,'',
+    `Tempo estimado: ${fmtTempo(r.seg)}`,`Filamento: ${fmtNum(r.gramas,0)} g (≈ ${fmtNum(r.metros)} m)`,`Camadas: ${r.camadas}`,`Energia: ${fmtNum(r.kwh,2)} kWh`,`Custo estimado: ${fmtR(r.custo)} (material ${fmtR(r.custoMat)} + energia ${fmtR(r.custoEn)})`,''];
+  for(const [g,itens] of perfilGrupos(r)){L.push(g.toUpperCase());itens.forEach(([k,v])=>L.push(`  ${k}: ${v}`));L.push('')}
+  if(r.av.length){L.push('AVISOS');r.av.forEach(a=>L.push('  • '+a[1]));L.push('')}
+  if(obs)L.push('OBSERVAÇÕES',obs,'');
+  L.push('Valores estimados. Confira sempre no seu fatiador.');
+  return L.join('\n');
+}
+
+/* ---------- Calibração ---------- */
+const CAL={
+  esteps(atual,pedido,marca,sobrou){const real=marca-sobrou;if(real<=0)return null;return {real,novo:atual*pedido/real,erro:(real-pedido)/pedido*100}},
+  rotDist(atual,pedido,marca,sobrou){const real=marca-sobrou;if(real<=0)return null;return {real,novo:atual*real/pedido}},
+  fluxo(atual,esperado,medidas){const ms=medidas.filter(v=>v>0);if(!ms.length)return null;const media=ms.reduce((a,b)=>a+b,0)/ms.length;return {media,novo:atual*esperado/media}},
+  dimensao(esperado,medido,passos){if(!medido)return null;const erro=(medido-esperado)/esperado*100;return {erro,escala:esperado/medido*100,passos:passos?passos*esperado/medido:null}},
+  torre(F,altura=10){const L=[];for(let t=F.tMax,i=0;t>=F.tMin;t-=5,i++)L.push({t,de:i*altura,ate:(i+1)*altura});return L}
+};
+
+'use strict';
+/* =====================================================================
+   LEITURA DE ARQUIVOS 3D: STL (binário/ASCII), 3MF (Bambu, Prusa, Orca, Cura) e OBJ
+   Todas as funções devolvem Float32Array com 9 números por triângulo (mm).
+===================================================================== */
+
+/* ---------- STL ---------- */
+function parseSTL(buf){
+  const dv=new DataView(buf),len=buf.byteLength;
+  if(len>=84){const n=dv.getUint32(80,true);
+    // binário: o tamanho bate (às vezes sobram alguns bytes no fim)
+    if(n>0&&84+n*50<=len&&len-(84+n*50)<1024){
+      const pos=new Float32Array(n*9);let o=84;
+      for(let i=0;i<n;i++){o+=12;for(let k=0;k<9;k++){pos[i*9+k]=dv.getFloat32(o,true);o+=4}o+=2}
+      return limpar(pos)}}
+  // ASCII
+  const txt=new TextDecoder().decode(new Uint8Array(buf,0,Math.min(len,600*1024*1024)));
+  if(!/vertex/i.test(txt.slice(0,5000))&&len>=84){
+    // binário com contagem errada no cabeçalho: lê pelo tamanho do arquivo
+    const n=Math.floor((len-84)/50);if(n>0){const pos=new Float32Array(n*9);let o=84;for(let i=0;i<n;i++){o+=12;for(let k=0;k<9;k++){pos[i*9+k]=dv.getFloat32(o,true);o+=4}o+=2}return limpar(pos)}}
+  const re=/vertex\s+([-+0-9.eE]+)\s+([-+0-9.eE]+)\s+([-+0-9.eE]+)/gi;const a=[];let m;
+  while((m=re.exec(txt)))a.push(+m[1],+m[2],+m[3]);
+  if(a.length<9)throw new Error('O arquivo STL está vazio ou corrompido.');
+  return limpar(new Float32Array(a.slice(0,a.length-a.length%9)));
+}
+/* remove triângulos com números inválidos (NaN/infinito) */
+function limpar(pos){
+  let ok=true;for(let i=0;i<pos.length;i++){if(!isFinite(pos[i])){ok=false;break}}
+  if(ok)return pos;
+  const out=[];for(let i=0;i<pos.length;i+=9){let g=true;for(let k=0;k<9;k++)if(!isFinite(pos[i+k])){g=false;break}if(g)for(let k=0;k<9;k++)out.push(pos[i+k])}
+  if(!out.length)throw new Error('O arquivo não tem triângulos válidos.');
+  return new Float32Array(out);
+}
+
+/* ---------- ZIP (para 3MF) ---------- */
+async function unzip(buf,filtro){
+  const dv=new DataView(buf),u8=new Uint8Array(buf);let eocd=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-70000);i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}}
+  if(eocd<0)throw new Error('O arquivo 3MF está corrompido (não é um ZIP válido).');
+  let n=dv.getUint16(eocd+10,true),off=dv.getUint32(eocd+16,true);const out={};
+  for(let i=0;i<n;i++){
+    if(dv.getUint32(off,true)!==0x02014b50)break;
+    const metodo=dv.getUint16(off+10,true),csize=dv.getUint32(off+20,true),nl=dv.getUint16(off+28,true),el=dv.getUint16(off+30,true),cl=dv.getUint16(off+32,true),lho=dv.getUint32(off+42,true);
+    const nome=new TextDecoder().decode(u8.subarray(off+46,off+46+nl));off+=46+nl+el+cl;
+    if(filtro&&!filtro(nome))continue;
+    const lnl=dv.getUint16(lho+26,true),lel=dv.getUint16(lho+28,true),ini=lho+30+lnl+lel;const dados=u8.subarray(ini,ini+csize);
+    if(metodo===0)out[nome]=dados;
+    else if(metodo===8){
+      if(typeof DecompressionStream==='undefined')throw new Error('Seu navegador é antigo demais para abrir 3MF. Atualize o navegador ou exporte o modelo em STL.');
+      const ds=new Response(new Blob([dados]).stream().pipeThrough(new DecompressionStream('deflate-raw')));out[nome]=new Uint8Array(await ds.arrayBuffer());
+    }
+  }
+  return out;
+}
+/* ---------- 3MF ---------- */
+const M3_ID=[1,0,0,0,1,0,0,0,1,0,0,0];
+function m3(t){if(!t)return M3_ID.slice();const v=t.trim().split(/\s+/).map(Number);return v.length===12&&v.every(isFinite)?v:M3_ID.slice()}
+function m3mul(a,b){ // aplica a depois b (vetores-linha: p*A*B)
+  const r=new Array(12);
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++)r[i*3+j]=a[i*3]*b[j]+a[i*3+1]*b[3+j]+a[i*3+2]*b[6+j];
+  for(let j=0;j<3;j++)r[9+j]=a[9]*b[j]+a[10]*b[3+j]+a[11]*b[6+j]+b[9+j];return r;
+}
+const attr=(s,n)=>{const m=new RegExp('\\b'+n+'\\s*=\\s*"([^"]*)"').exec(s);return m?m[1]:null};
+function lerObjetos(xml){
+  const objs={};const reObj=/<(?:\w+:)?object\b([^>]*)>([\s\S]*?)<\/(?:\w+:)?object>/g;let m;
+  while((m=reObj.exec(xml))){
+    const id=attr(m[1],'id'),body=m[2],o={mesh:null,comps:[]};
+    const mesh=/<(?:\w+:)?mesh\b[\s\S]*?<\/(?:\w+:)?mesh>/.exec(body);
+    if(mesh){
+      const vs=[],ts=[];const rv=/<(?:\w+:)?vertex\b([^>]*)\/?>/g,rt=/<(?:\w+:)?triangle\b([^>]*)\/?>/g;let k;
+      while((k=rv.exec(mesh[0])))vs.push(+attr(k[1],'x'),+attr(k[1],'y'),+attr(k[1],'z'));
+      while((k=rt.exec(mesh[0])))ts.push(+attr(k[1],'v1'),+attr(k[1],'v2'),+attr(k[1],'v3'));
+      o.mesh={v:vs,t:ts};
+    }
+    const rc=/<(?:\w+:)?component\b([^>]*)\/?>/g;let c;
+    while((c=rc.exec(body)))o.comps.push({id:attr(c[1],'objectid'),path:attr(c[1],'p:path')||attr(c[1],'path'),tr:m3(attr(c[1],'transform'))});
+    objs[id]=o;
+  }
+  return objs;
+}
+const hexRGB=h=>{const m=/^#?([0-9a-f]{6})/i.exec(h||'');if(!m)return null;const n=parseInt(m[1],16);return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]};
+async function parse3MF(buf){
+  const files=await unzip(buf,n=>/\.model$/i.test(n)||/model_settings\.config$/i.test(n)||/project_settings\.config$/i.test(n)||/^Metadata\/plate_\d+\.png$/i.test(n));
+  const nomes=Object.keys(files).filter(n=>/\.model$/i.test(n));if(!nomes.length)throw new Error('Este 3MF não tem nenhum modelo 3D dentro.');
+  const dec=new TextDecoder(),bib={};
+  for(const n of nomes){bib['/'+n.replace(/^\//,'')]=lerObjetos(dec.decode(files[n]))}
+  const raiz=nomes.find(n=>/^3D\/3dmodel\.model$/i.test(n))||nomes[0];const raizK='/'+raiz;
+  const xmlRaiz=dec.decode(files[raiz]);
+  /* cores dos filamentos e placas (Bambu Studio / Orca) */
+  let cores=[];const ps=Object.keys(files).find(n=>/project_settings\.config$/i.test(n));
+  if(ps){try{const j=JSON.parse(dec.decode(files[ps]));cores=(j.filament_colour||[]).map(hexRGB)}catch(e){}}
+  const objExt={},partExt={},objNome={},placaDe={},placas=[];
+  const ms=Object.keys(files).find(n=>/model_settings\.config$/i.test(n));
+  if(ms){const x=dec.decode(files[ms]);
+    const ro=/<object\b([^>]*)>([\s\S]*?)<\/object>/g;let m;
+    while((m=ro.exec(x))){const id=attr(m[1],'id');const corpo=m[2];
+      const ext=/<metadata\s+key="extruder"\s+value="(\d+)"/.exec(corpo.split('<part')[0]);if(ext)objExt[id]=+ext[1];
+      const nm=/<metadata\s+key="name"\s+value="([^"]*)"/.exec(corpo);if(nm)objNome[id]=nm[1];
+      const rp=/<part\b([^>]*)>([\s\S]*?)<\/part>/g;let q;while((q=rp.exec(corpo))){const e2=/<metadata\s+key="extruder"\s+value="(\d+)"/.exec(q[2]);if(e2)partExt[id+':'+attr(q[1],'id')]=+e2[1]}}
+    const rpl=/<plate>([\s\S]*?)<\/plate>/g;
+    while((m=rpl.exec(x))){const pid=(/key="plater_id"\s+value="(\d+)"/.exec(m[1])||[])[1];if(!pid)continue;
+      const pn=(/key="plater_name"\s+value="([^"]*)"/.exec(m[1])||[])[1]||'';
+      const ri=/key="object_id"\s+value="(\d+)"/g;let k;while((k=ri.exec(m[1])))placaDe[k[1]]=pid;
+      let thumb=null;const png=files['Metadata/plate_'+pid+'.png'];
+      if(png){let b='';for(let i=0;i<png.length;i+=8192)b+=String.fromCharCode.apply(null,png.subarray(i,i+8192));thumb='data:image/png;base64,'+btoa(b)}
+      placas.push({id:pid,nome:pn,thumb,ranges:[]})}}
+  const corDe=e=>(e&&cores[e-1])||null;
+  const out=[],col=[];let corAtual=null;
+  const emitir=(path,id,tr,prof,ext)=>{
+    if(prof>12)return;const o=(bib[path]||{})[id]||(bib[raizK]||{})[id];if(!o)return;
+    if(o.mesh){const v=o.mesh.v,t=o.mesh.t,c=corDe(ext)||[0.49,1,0.18];
+      for(let i=0;i<t.length;i++){const b=t[i]*3,x=v[b],y=v[b+1],z=v[b+2];
+        out.push(x*tr[0]+y*tr[3]+z*tr[6]+tr[9],x*tr[1]+y*tr[4]+z*tr[7]+tr[10],x*tr[2]+y*tr[5]+z*tr[8]+tr[11]);col.push(c[0],c[1],c[2])}}
+    for(const c of o.comps)emitir(c.path?('/'+c.path.replace(/^\//,'')):path,c.id,m3mul(c.tr,tr),prof+1,ext);
+  };
+  const build=/<(?:\w+:)?build\b[^>]*>([\s\S]*?)<\/(?:\w+:)?build>/.exec(xmlRaiz);
+  const itens=[];if(build){const ri=/<(?:\w+:)?item\b([^>]*)\/?>/g;let k;while((k=ri.exec(build[1])))itens.push({id:attr(k[1],'objectid'),tr:m3(attr(k[1],'transform'))})}
+  const pecas=[];
+  const emitirItem=(id,tr)=>{const ini=out.length/9;const o=(bib[raizK]||{})[id];
+    if(o&&o.comps.length&&!o.mesh){for(const c of o.comps){const ext=partExt[id+':'+c.id]||objExt[id];emitir(c.path?('/'+c.path.replace(/^\//,'')):raizK,c.id,m3mul(c.tr,tr),1,ext)}}
+    else emitir(raizK,id,tr,0,objExt[id]);
+    const fim=out.length/9;if(fim>ini)pecas.push({id,nome:objNome[id]||('Peça '+(pecas.length+1)),ini,fim,placa:placaDe[id]||null})};
+  if(itens.length)itens.forEach(it=>emitirItem(it.id,it.tr));
+  else for(const p in bib)for(const id in bib[p])if(bib[p][id].mesh){const ini=out.length/9;emitir(p,id,M3_ID,0);pecas.push({id,nome:'Peça '+(pecas.length+1),ini,fim:out.length/9,placa:null})}
+  if(out.length<9)throw new Error('Não encontramos a malha 3D dentro deste 3MF.');
+  for(const pc of pecas){const pl=placas.find(p=>p.id===pc.placa);if(pl)pl.ranges.push([pc.ini,pc.fim])}
+  const usadas=placas.filter(p=>p.ranges.length);
+  const temCor=col.some((v,i)=>i%3===0&&(col[i]!==0.49||col[i+1]!==1));
+  const pos=new Float32Array(out);
+  return {pos,cor:temCor?new Float32Array(col):null,placas:usadas.length>1?usadas.map(p=>({id:p.id,nome:p.nome,thumb:p.thumb,ranges:p.ranges,pecas:pecas.filter(x=>x.placa===p.id).length})):null,pecas:pecas.length};
+}
+
+/* ---------- OBJ ---------- */
+function parseOBJ(buf){
+  const txt=new TextDecoder().decode(new Uint8Array(buf));const v=[],out=[];
+  for(const linha of txt.split('\n')){const l=linha.trim();
+    if(l.startsWith('v ')){const p=l.split(/\s+/);v.push([+p[1],+p[2],+p[3]])}
+    else if(l.startsWith('f ')){const idx=l.split(/\s+/).slice(1).map(s=>{const i=parseInt(s.split('/')[0],10);return i<0?v.length+i:i-1});
+      for(let k=1;k+1<idx.length;k++){const a=v[idx[0]],b=v[idx[k]],c=v[idx[k+1]];if(a&&b&&c)out.push(...a,...b,...c)}}}
+  if(out.length<9)throw new Error('O arquivo OBJ não tem faces.');
+  // OBJ costuma vir com Y para cima: converte para Z para cima
+  const pos=new Float32Array(out);for(let i=0;i<pos.length;i+=3){const y=pos[i+1];pos[i+1]=-pos[i+2];pos[i+2]=y}
+  return limpar(pos);
+}
+
+/* ---------- Detecta o formato pelo conteúdo ---------- */
+async function lerModelo(buf,nome){
+  const u=new Uint8Array(buf,0,Math.min(4,buf.byteLength));
+  if(u[0]===0x50&&u[1]===0x4b)return parse3MF(buf);            // ZIP = 3MF
+  if(/\.obj$/i.test(nome))return {pos:parseOBJ(buf),cor:null,placas:null};
+  if(/\.(gcode|bgcode)$/i.test(nome))throw new Error('Este é um arquivo G-code (já fatiado). Envie o modelo em STL, 3MF ou OBJ.');
+  if(/\.(step|stp|f3d|blend|skp|fbx)$/i.test(nome))throw new Error('Este formato não é lido aqui. Exporte o modelo como STL ou 3MF no seu programa.');
+  return {pos:parseSTL(buf),cor:null,placas:null};
+}
+
+function subconjunto(pos,cor,ranges){let n=0;for(const [a,b] of ranges)n+=b-a;const p=new Float32Array(n*9),c=cor?new Float32Array(n*9):null;let o=0;
+  for(const [a,b] of ranges){p.set(pos.subarray(a*9,b*9),o);if(c)c.set(cor.subarray(a*9,b*9),o);o+=(b-a)*9}return {pos:p,cor:c}}
+
+/* =====================================================================
+   EDIÇÃO DO MODELO
+===================================================================== */
+function bbox(pos){let a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(let i=0;i<pos.length;i+=3)for(let k=0;k<3;k++){const v=pos[i+k];if(v<a[k])a[k]=v;if(v>b[k])b[k]=v}return {min:a,max:b,size:[b[0]-a[0],b[1]-a[1],b[2]-a[2]]}}
+function escalar(pos,sx,sy,sz){for(let i=0;i<pos.length;i+=3){pos[i]*=sx;pos[i+1]*=sy;pos[i+2]*=sz}
+  if(sx*sy*sz<0)inverterFaces(pos);return normalizar(pos)}
+function inverterFaces(pos){for(const arr of [pos,inverterFaces.cor])if(arr)for(let i=0;i<arr.length;i+=9)for(let k=0;k<3;k++){const t=arr[i+3+k];arr[i+3+k]=arr[i+6+k];arr[i+6+k]=t}}
+function espelhar(pos,eixo){const k={x:0,y:1,z:2}[eixo];for(let i=k;i<pos.length;i+=3)pos[i]=-pos[i];inverterFaces(pos);return normalizar(pos)}
+function rotMat(pos,R){for(let i=0;i<pos.length;i+=3){const x=pos[i],y=pos[i+1],z=pos[i+2];pos[i]=R[0]*x+R[1]*y+R[2]*z;pos[i+1]=R[3]*x+R[4]*y+R[5]*z;pos[i+2]=R[6]*x+R[7]*y+R[8]*z}return normalizar(pos)}
+function girarGraus(pos,eixo,g){const a=g*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+  const R=eixo==='x'?[1,0,0,0,c,-s,0,s,c]:eixo==='y'?[c,0,s,0,1,0,-s,0,c]:[c,-s,0,s,c,0,0,0,1];return rotMat(pos,R)}
+/* deita a peça na maior face plana (como o "Lay on face" dos fatiadores) */
+function deitar(pos){
+  const grupos=new Map();
+  for(let i=0;i<pos.length;i+=9){const ux=pos[i+3]-pos[i],uy=pos[i+4]-pos[i+1],uz=pos[i+5]-pos[i+2],vx=pos[i+6]-pos[i],vy=pos[i+7]-pos[i+1],vz=pos[i+8]-pos[i+2];
+    let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz);if(!l)continue;nx/=l;ny/=l;nz/=l;
+    const d=nx*pos[i]+ny*pos[i+1]+nz*pos[i+2];const k=Math.round(nx*40)+','+Math.round(ny*40)+','+Math.round(nz*40)+','+Math.round(d*2);
+    let g=grupos.get(k);if(!g){g={a:0,n:[0,0,0],d:0};grupos.set(k,g)}g.a+=l/2;g.n[0]+=nx*l;g.n[1]+=ny*l;g.n[2]+=nz*l;g.d+=d*l}
+  const cand=[...grupos.values()].sort((a,b)=>b.a-a.a).slice(0,30);
+  for(const g of cand){
+    const n=norm3(g.n),d=g.d/(g.a*2);let mx=-1e9;
+    for(let i=0;i<pos.length;i+=3){const v=n[0]*pos[i]+n[1]*pos[i+1]+n[2]*pos[i+2];if(v>mx)mx=v}
+    if(mx-d>0.3)continue; // a face não está no lado de fora da peça
+    const alvo=[0,0,-1],v=cross3(n,alvo),c=dot3(n,alvo);
+    if(c>0.9999)return normalizar(pos);
+    let R;if(c<-0.9999)R=[1,0,0,0,-1,0,0,0,-1];
+    else{const k=1/(1+c);R=[c+v[0]*v[0]*k,v[0]*v[1]*k-v[2],v[0]*v[2]*k+v[1],v[1]*v[0]*k+v[2],c+v[1]*v[1]*k,v[1]*v[2]*k-v[0],v[2]*v[0]*k-v[1],v[2]*v[1]*k+v[0],c+v[2]*v[2]*k]}
+    return rotMat(pos,R);
+  }
+  return null;
+}
+
+'use strict';
+/* =====================================================================
+   VISUALIZADOR 3D (WebGL) — modelo STL, mesa, caixa de medidas e fatiamento
+===================================================================== */
+const M4={
+  persp(f,a,n,fa){const t=1/Math.tan(f/2),nf=1/(n-fa);return [t/a,0,0,0,0,t,0,0,0,0,(fa+n)*nf,-1,0,0,2*fa*n*nf,0]},
+  look(e,c,u){const z=norm3([e[0]-c[0],e[1]-c[1],e[2]-c[2]]),x=norm3(cross3(u,z)),y=cross3(z,x);
+    return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot3(x,e),-dot3(y,e),-dot3(z,e),1]},
+  mul(a,b){const o=new Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s}return o}
+};
+function cross3(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
+function dot3(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}
+function norm3(a){const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l]}
+
+class Viewer{
+  constructor(canvas,overlay){
+    this.c=canvas;this.ov=overlay;this.yaw=-0.9;this.pitch=0.5;this.dist=400;this.target=[0,0,40];
+    this.mesh=null;this.box=null;this.bed=[220,220];this.clip=null;this.lh=0.2;this.auto=false;this.showBox=true;this.dirty=true;
+    const gl=canvas.getContext('webgl',{antialias:true,preserveDrawingBuffer:true});this.gl=gl;
+    this.col=[0.49,1,0.18];if(!gl){this.ok=false;this.ctx2=canvas.getContext('2d');this._bind();this.loop();return}this.ok=true;
+    const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
+    const prog=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);return p};
+    this.pm=prog(`attribute vec3 p;attribute vec3 n;attribute vec3 vc;uniform mat4 m;varying vec3 vn;varying float vz;varying vec3 vcol;void main(){vn=n;vz=p.z;vcol=vc;gl_Position=m*vec4(p,1.);}`,
+      `precision mediump float;varying vec3 vn;varying float vz;varying vec3 vcol;uniform vec3 col;uniform float clip;uniform float lh;uniform float uc;uniform float bad;
+       void main(){if(clip>-0.5&&vz>clip+0.001)discard;vec3 nn=normalize(vn);float d=max(dot(nn,normalize(vec3(.4,-.6,.8))),0.);float d2=max(dot(nn,normalize(vec3(-.6,.5,.3))),0.);
+       vec3 base=uc>.5?mix(vcol,vec3(1.,.25,.25),bad*.6):col;vec3 c=base*(.32+.6*d+.25*d2);if(clip>-0.5&&vz>clip-lh)c=vec3(1.,1.,1.)*.9;gl_FragColor=vec4(c,1.);}`);
+    this.pl=prog(`attribute vec3 p;uniform mat4 m;void main(){gl_Position=m*vec4(p,1.);}`,`precision mediump float;uniform vec4 col;void main(){gl_FragColor=col;}`);
+    this.bufs={};this._bind();this.loop();
+  }
+  _bind(){
+    const c=this.c;let drag=null,pinch=null;
+    c.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};c.setPointerCapture(e.pointerId);this.auto=false});
+    c.addEventListener('pointermove',e=>{if(!drag)return;this.yaw-=(e.clientX-drag.x)*0.008;this.pitch=Math.max(-0.2,Math.min(1.45,this.pitch+(e.clientY-drag.y)*0.008));drag={x:e.clientX,y:e.clientY};this.dirty=true});
+    const up=()=>drag=null;c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+    c.addEventListener('wheel',e=>{e.preventDefault();this.dist=Math.max(20,Math.min(3000,this.dist*(e.deltaY>0?1.1:0.9)));this.dirty=true},{passive:false});
+    c.addEventListener('touchstart',e=>{if(e.touches.length===2){pinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);drag=null}},{passive:true});
+    c.addEventListener('touchmove',e=>{if(e.touches.length===2&&pinch){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);this.dist=Math.max(20,Math.min(3000,this.dist*pinch/d));pinch=d;this.dirty=true}},{passive:true});
+    window.addEventListener('resize',()=>this.dirty=true);
+  }
+  _buf(k,data){const gl=this.gl;if(!this.bufs[k])this.bufs[k]=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.bufs[k]);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)}
+  setMesh(pos,cor){
+    this.mesh=null;this.pos2=pos||null;this.cor2=cor||null;if(!pos||!this.ok){this.mesh=pos?{count:pos.length/3}:null;this.dirty=true;return}
+    const n=new Float32Array(pos.length);
+    for(let i=0;i<pos.length;i+=9){const ux=pos[i+3]-pos[i],uy=pos[i+4]-pos[i+1],uz=pos[i+5]-pos[i+2],vx=pos[i+6]-pos[i],vy=pos[i+7]-pos[i+1],vz=pos[i+8]-pos[i+2];
+      let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;for(let k=0;k<3;k++){n[i+k*3]=nx;n[i+k*3+1]=ny;n[i+k*3+2]=nz}}
+    this._buf('mp',pos);this._buf('mn',n);if(cor)this._buf('mc',cor);this.mesh={count:pos.length/3,cor:!!cor};this.dirty=true;
+  }
+  setBox(x,y,z){this.box=[x,y,z];const L=[];const a=-x/2,b=x/2,c=-y/2,d=y/2;
+    const P=[[a,c,0],[b,c,0],[b,d,0],[a,d,0],[a,c,z],[b,c,z],[b,d,z],[a,d,z]];[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(([i,j])=>L.push(...P[i],...P[j]));
+    this.boxL=L;if(this.ok){this._buf('box',new Float32Array(L));this.boxN=L.length/3}this.target=[0,0,z/2];this.dirty=true}
+  setColor(c,bad){this.col=c;this.bad=bad?1:0;this.dirty=true}
+  setBed(x,y){this.bed=[x,y];if(!this.ok){this.dirty=true;return}const L=[];const hx=x/2,hy=y/2;
+    for(let i=-Math.floor(hx/10)*10;i<=hx;i+=10)L.push(i,-hy,0,i,hy,0);for(let j=-Math.floor(hy/10)*10;j<=hy;j+=10)L.push(-hx,j,0,hx,j,0);
+    this._buf('grid',new Float32Array(L));this.gridN=L.length/3;
+    this._buf('plate',new Float32Array([-hx,-hy,0,hx,-hy,0,hx,-hy,0,hx,hy,0,hx,hy,0,-hx,hy,0,-hx,hy,0,-hx,-hy,0]));this.dirty=true}
+  enquadrar(){const b=this.box||[100,100,100];const r=Math.max(b[0],b[1],b[2],40);this.dist=r*2.4;this.target=[0,0,b[2]/2];this.dirty=true}
+  reset(){this.yaw=-0.9;this.pitch=0.5;this.enquadrar()}
+  setClip(z,lh){this.clip=z;this.lh=lh||0.2;this.dirty=true}
+  loop(){const f=()=>{if(this.auto){this.yaw+=0.006;this.dirty=true}if(this.dirty&&this.c.isConnected){this.draw();this.dirty=false}this.raf=requestAnimationFrame(f)};this.raf=requestAnimationFrame(f)}
+  matrix(){const W=this.c.width,H=this.c.height;const cp=Math.cos(this.pitch),e=[this.target[0]+this.dist*cp*Math.cos(this.yaw),this.target[1]+this.dist*cp*Math.sin(this.yaw),this.target[2]+this.dist*Math.sin(this.pitch)];
+    return M4.mul(M4.persp(0.75,W/H,Math.max(1,this.dist/200),this.dist*20),M4.look(e,this.target,[0,0,1]))}
+  draw(){
+    const c=this.c,dpr=Math.min(2,window.devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
+    if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
+    const m=this.matrix();this.m=m;
+    if(this.ok){const gl=this.gl;gl.viewport(0,0,c.width,c.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
+      const lines=(k,n,col)=>{if(!this.bufs[k]||!n)return;gl.useProgram(this.pl);gl.bindBuffer(gl.ARRAY_BUFFER,this.bufs[k]);const a=gl.getAttribLocation(this.pl,'p');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,0,0);
+        gl.uniformMatrix4fv(gl.getUniformLocation(this.pl,'m'),false,m);gl.uniform4fv(gl.getUniformLocation(this.pl,'col'),col);gl.drawArrays(gl.LINES,0,n)};
+      lines('grid',this.gridN,[0.55,1,0.2,0.14]);lines('plate',8,[0.55,1,0.2,0.6]);
+      if(this.mesh){gl.useProgram(this.pm);const ap=gl.getAttribLocation(this.pm,'p'),an=gl.getAttribLocation(this.pm,'n');
+        gl.bindBuffer(gl.ARRAY_BUFFER,this.bufs.mp);gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,3,gl.FLOAT,false,0,0);
+        gl.bindBuffer(gl.ARRAY_BUFFER,this.bufs.mn);gl.enableVertexAttribArray(an);gl.vertexAttribPointer(an,3,gl.FLOAT,false,0,0);
+        gl.uniformMatrix4fv(gl.getUniformLocation(this.pm,'m'),false,m);gl.uniform3fv(gl.getUniformLocation(this.pm,'col'),this.col);gl.uniform1f(gl.getUniformLocation(this.pm,'uc'),this.mesh.cor?1:0);gl.uniform1f(gl.getUniformLocation(this.pm,'bad'),this.bad||0);
+        const acl=gl.getAttribLocation(this.pm,'vc');if(this.mesh.cor){gl.bindBuffer(gl.ARRAY_BUFFER,this.bufs.mc);gl.enableVertexAttribArray(acl);gl.vertexAttribPointer(acl,3,gl.FLOAT,false,0,0)}else{gl.disableVertexAttribArray(acl);gl.vertexAttrib3f(acl,0,0,0)}
+        gl.uniform1f(gl.getUniformLocation(this.pm,'clip'),this.clip==null?-1:this.clip);gl.uniform1f(gl.getUniformLocation(this.pm,'lh'),this.lh);
+        gl.drawArrays(gl.TRIANGLES,0,this.mesh.count);gl.disableVertexAttribArray(an);gl.disableVertexAttribArray(acl)}
+      if(this.showBox)lines('box',this.boxN,[0.55,1,0.2,this.mesh?0.55:0.95]);
+    }else if(this.ctx2)this.draw2d(m);
+    this.labels();
+  }
+  /* desenho alternativo sem WebGL (canvas 2D) */
+  draw2d(m){
+    const x=this.ctx2,w=this.c.clientWidth,h=this.c.clientHeight,dpr=this.c.width/w;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
+    const P=(a,b,c)=>{const X=m[0]*a+m[4]*b+m[8]*c+m[12],Y=m[1]*a+m[5]*b+m[9]*c+m[13],Z=m[2]*a+m[6]*b+m[10]*c+m[14],W=m[3]*a+m[7]*b+m[11]*c+m[15];return W>0?[(X/W*.5+.5)*w,(1-(Y/W*.5+.5))*h,Z/W]:null};
+    const hx=this.bed[0]/2,hy=this.bed[1]/2;x.strokeStyle='rgba(140,255,46,.16)';x.lineWidth=1;x.beginPath();
+    for(let i=-hx;i<=hx+0.01;i+=10){const a=P(i,-hy,0),b=P(i,hy,0);if(a&&b){x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1])}}
+    for(let j=-hy;j<=hy+0.01;j+=10){const a=P(-hx,j,0),b=P(hx,j,0);if(a&&b){x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1])}}x.stroke();
+    const pos=this.pos2;
+    if(pos){const n=pos.length/9,passo=Math.max(1,Math.ceil(n/40000)),tris=[];const L=norm3([.4,-.6,.8]);
+      for(let t=0;t<n;t+=passo){const i=t*9;if(this.clip!=null&&Math.min(pos[i+2],pos[i+5],pos[i+8])>this.clip)continue;
+        const a=P(pos[i],pos[i+1],pos[i+2]),b=P(pos[i+3],pos[i+4],pos[i+5]),c=P(pos[i+6],pos[i+7],pos[i+8]);if(!a||!b||!c)continue;
+        const nn=norm3(cross3([pos[i+3]-pos[i],pos[i+4]-pos[i+1],pos[i+5]-pos[i+2]],[pos[i+6]-pos[i],pos[i+7]-pos[i+1],pos[i+8]-pos[i+2]]));
+        tris.push([a,b,c,(a[2]+b[2]+c[2])/3,.32+.68*Math.max(0,dot3(nn,L)),this.cor2&&!this.bad?[this.cor2[i],this.cor2[i+1],this.cor2[i+2]]:null])}
+      tris.sort((p,q)=>q[3]-p[3]);const C=this.col;
+      for(const [a,b,c,,l,cc] of tris){const K=cc||C;x.fillStyle=`rgb(${K[0]*255*l|0},${K[1]*255*l|0},${K[2]*255*l|0})`;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.lineTo(c[0],c[1]);x.closePath();x.fill()}}
+    if(this.showBox&&this.boxL){x.strokeStyle='rgba(140,255,46,.7)';x.beginPath();const L=this.boxL;for(let i=0;i<L.length;i+=6){const a=P(L[i],L[i+1],L[i+2]),b=P(L[i+3],L[i+4],L[i+5]);if(a&&b){x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1])}}x.stroke()}
+  }
+  proj(p){const m=this.m,x=p[0],y=p[1],z=p[2];const X=m[0]*x+m[4]*y+m[8]*z+m[12],Y=m[1]*x+m[5]*y+m[9]*z+m[13],W=m[3]*x+m[7]*y+m[11]*z+m[15];if(W<=0)return null;return [(X/W*0.5+0.5)*this.c.clientWidth,(1-(Y/W*0.5+0.5))*this.c.clientHeight]}
+  labels(){
+    const o=this.ov;if(!o)return;const w=this.c.clientWidth,h=this.c.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);
+    if(o.width!==Math.round(w*dpr)){o.width=Math.round(w*dpr);o.height=Math.round(h*dpr)}const x=o.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
+    if(!this.box||!this.showBox)return;const [bx,by,bz]=this.box;const a=-bx/2,b=bx/2,c=-by/2,d=by/2;
+    const cy=Math.cos(this.yaw),sy=Math.sin(this.yaw);const fy=sy>0?d:c,fx=cy>0?b:a;
+    const tag=(p1,p2,t)=>{const A=this.proj(p1),B=this.proj(p2);if(!A||!B)return;const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;
+      x.strokeStyle='rgba(140,255,46,.9)';x.lineWidth=1.5;x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.stroke();
+      x.font='700 13px "Barlow Condensed",Barlow,sans-serif';const tw=x.measureText(t).width+12;x.fillStyle='rgba(6,10,6,.85)';x.strokeStyle='rgba(140,255,46,.6)';
+      x.beginPath();x.roundRect?x.roundRect(mx-tw/2,my-11,tw,22,6):x.rect(mx-tw/2,my-11,tw,22);x.fill();x.stroke();x.fillStyle='#b9ff7a';x.textAlign='center';x.textBaseline='middle';x.fillText(t,mx,my+1)};
+    const f=v=>(Math.round(v*10)/10).toLocaleString('pt-BR')+' mm';
+    tag([a,fy,0],[b,fy,0],f(bx));tag([fx,c,0],[fx,d,0],f(by));tag([fx,fy,0],[fx,fy,bz],f(bz));
+  }
+}
+
+'use strict';
+/* ================= ÍCONES ================= */
+const I={
+  home:'<path d="M3 11 12 3l9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+  layers:'<path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/>',
+  printer:'<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/>',
+  spool:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 10c0 1.7 3.6 3 8 3s8-1.3 8-3M4 15c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  stack:'<path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/>',
+  alert:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>',
+  book:'<path d="M2 5a2 2 0 0 1 2-2h6v18H4a2 2 0 0 1-2-2zM22 5a2 2 0 0 0-2-2h-6v18h6a2 2 0 0 0 2-2z"/>',
+  star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
+  sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  bars:'<path d="M4 20v-5M9 20v-9M14 20V7M19 20V3"/>',
+  tools:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/><path d="m15 15 5 5"/>',
+  clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',
+  thermo:'<path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z"/><path d="M12 9v8"/>',
+  heat:'<path d="M3 20h18M7 16c0-2 2-2 2-4s-2-2-2-4M12 16c0-2 2-2 2-4s-2-2-2-4M17 16c0-2 2-2 2-4s-2-2-2-4"/>',
+  play:'<path d="M7 4v16l13-8z" fill="currentColor"/>',
+  cube:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+  refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+  expand:'<path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/>',
+  up:'<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>',
+  dl:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
+  print:'<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/>',
+  bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  coins:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+  rocket:'<path d="M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="M12 15l-3-3a22 22 0 0 1 2-4A13 13 0 0 1 22 2c0 2.7-.8 7.5-6 11a22 22 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1 5 0 5 0M12 15v5s3-.6 4-2c1-1.6 0-5 0-5"/>',
+  check:'<path d="m5 12 5 5L20 7"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  chev:'<path d="m6 9 6 6 6-6"/>',
+  menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',
+  rot:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5"/><path d="M12 8v8M8 12h8"/>',
+  box:'<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 4l4-2h12l-4 2M20 4v16"/>'
+};
+const ic=(n,s=20,w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
+const LOGO=s=>`<svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none" stroke="#8cff2e" stroke-width="5" stroke-linejoin="round" style="filter:drop-shadow(0 0 8px rgba(140,255,46,.7))"><path d="M32 4 56 17v30L32 60 8 47V17z"/><path d="M8 17l24 13 24-13M32 30v30"/></svg>`;
+const logoHTML=s=>`${LOGO(s)}<div><div class="t">PrintMaster <span>3D</span></div><small>Configurador Inteligente</small></div>`;
+
+/* ================= UTIL ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600)}
+async function copyText(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity=0;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}toast('Copiado ✅')}
+function baixar(nome,txt,tipo='text/plain'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:tipo+';charset=utf-8'}));a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+const slug=t=>norm(t).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'plano';
+
+/* ================= ESTADO / SESSÃO ================= */
+const SESS='pm3d_sessao',keyFor=e=>'pm3d_dados_'+e.trim().toLowerCase();
+const blank=()=>({cfg:{kwh:0.95,printer:'a1',precos:{},custom:[]},
+  plan:{printer:'a1',bico:0.4,fil:'pla',qual:'normal',uso:'decorativa',infill:15,sup:'auto',ades:'auto',modo:'manual',manual:{x:60,y:60,z:80,forma:'figura'},nome:'',geo:null},
+  planos:[],favs:[],check:{},calib:{},ui:{page:'inicio',cat:'Todas',q:'',vmode:'3d'}});
+let S=null,USER=null,MODEL=null,VIEWER=null,VIEW_EL=null;
+function load(){try{const r=localStorage.getItem(keyFor(USER.email));if(r){const d=JSON.parse(r),b=blank();return {...b,...d,cfg:{...b.cfg,...d.cfg},plan:{...b.plan,...d.plan,manual:{...b.plan.manual,...(d.plan||{}).manual}},ui:{...b.ui,...d.ui}}}}catch(e){}return blank()}
+function save(){if(!USER||!S)return;try{localStorage.setItem(keyFor(USER.email),JSON.stringify(S))}catch(e){toast('Não foi possível salvar (armazenamento cheio)')}}
+const firstName=()=>((USER&&USER.nome)||'').trim().split(/\s+/)[0];
+const printers=()=>[...PRINTERS,...(S.cfg.custom||[])];
+const getPrinter=id=>printers().find(p=>p.id===id)||PRINTERS[1];
+const getFil=id=>FILAMENTS.find(f=>f.id===id)||FILAMENTS[0];
+const isFav=k=>S.favs.includes(k);
+function toggleFav(k){const i=S.favs.indexOf(k);if(i>=0)S.favs.splice(i,1);else S.favs.push(k);save();toast(i>=0?'Removido dos favoritos':'Adicionado aos favoritos ⭐')}
+
+function boot(){
+  $('#lgLogo').innerHTML=logoHTML(64);$('#lgLogo2').innerHTML=logoHTML(54);$('#hdLogo').innerHTML=logoHTML(54);$('#burger').innerHTML=ic('menu',22);
+  let u=null;try{u=JSON.parse(localStorage.getItem(SESS)||'null')}catch(e){}
+  if(u&&u.email&&u.nome)startSession(u);else showLogin();
+}
+function showLogin(){$('#app').style.display='none';$('#login').classList.add('open')}
+function startSession(u){USER=u;S=load();MODEL=null;const eraSTL=S.plan.modo==='stl';if(eraSTL)S.plan.modo='manual';save();$('#login').classList.remove('open');$('#app').style.display='block';render();
+  carregarModeloSalvo().then(m=>{if(!m||!m.pos||!USER||USER.email!==u.email)return;MODEL=m.v===2?{name:m.name,full:m.full,placas:m.placas,placa:m.placa,pos:m.pos,cor:m.cor,orig:m.orig,origCor:m.origCor,tris:m.pos.length/9,ver:Date.now()}:{name:m.name,full:{pos:m.orig||m.pos,cor:null},placas:null,placa:'all',pos:m.pos,cor:null,orig:m.orig||m.pos.slice(),origCor:null,tris:m.pos.length/9,ver:Date.now()};
+    if(eraSTL){S.plan.modo='stl';save();if(S.ui.page==='planejamento')vPlan();}})}
+$('#loginForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target,nome=f.nome.value.trim(),email=f.email.value.trim().toLowerCase();
+  if(nome.length<2){$('#loginErr').textContent='Digite seu nome.';return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){$('#loginErr').textContent='Digite um e-mail válido.';return}
+  $('#loginErr').textContent='';const u={nome,email};try{localStorage.setItem(SESS,JSON.stringify(u))}catch(err){}startSession(u);toast(`Bem-vindo(a), ${firstName()}! 🚀`)});
+
+/* ================= CÁLCULO ATUAL ================= */
+let GEOCACHE={k:null,g:null};
+function geoAtual(){
+  const p=S.plan,F=getFil(p.fil);
+  if(p.modo==='stl'&&MODEL){const k=MODEL.ver+'|'+F.angulo;if(GEOCACHE.k!==k){GEOCACHE={k,g:analisar(MODEL.pos,F.angulo)}}return GEOCACHE.g}
+  if(p.modo==='salvo'&&p.geo)return p.geo;
+  const m=p.manual;return geoManual(+m.x||1,+m.y||1,+m.z||1,m.forma);
+}
+const todasPlacas=()=>!!(MODEL&&MODEL.placas&&MODEL.placa==='all'&&S.plan.modo==='stl');
+function calcular(){const p=S.plan,P={...getPrinter(p.printer),bico:+p.bico||0.4};
+  const r=planejar({printer:P,fil:getFil(p.fil),qual:p.qual,uso:p.uso,infill:p.infill,sup:p.sup,ades:p.ades,geo:geoAtual(),cfg:{kwh:S.cfg.kwh,precos:S.cfg.precos}});
+  if(todasPlacas()){r.av=r.av.filter(a=>!/não cabe na mesa/.test(a[1]));r.av.unshift(['info',`Visão geral das ${MODEL.placas.length} placas juntas: tempo e filamento somam o projeto inteiro. Cada placa é impressa separadamente; escolha uma placa para planejar a impressão dela.`])}
+  return r}
+
+/* ================= NAVEGAÇÃO ================= */
+const PAGES={inicio:['home','Início'],comousar:['rocket','Como usar'],planejamento:['layers','Planejamento'],impressoras:['printer','Impressoras'],filamentos:['spool','Filamentos'],configuracoes:['gear','Configurações'],perfis:['stack','Perfis Prontos'],falhas:['alert','Falhas e Soluções'],calibracao:['target','Calibração'],guias:['book','Guias e Tutoriais'],favoritos:['star','Favoritos']};
+const TOPNAV=[['configuracoes','target','Configura'],['planejamento','cal','Planeja'],['calibracao','bars','Otimiza'],['falhas','tools','Resolve']];
+function go(p){S.ui.page=p;save();closeSide();closeDD();render();window.scrollTo(0,0)}
+function closeSide(){$('#side').classList.remove('open');$('#backdrop').classList.remove('open')}
+function closeDD(){$('#userDD').classList.remove('open')}
+function render(){
+  if(!S)return;const pg=PAGES[S.ui.page]||S.ui.page==='ajustes'?S.ui.page:'inicio';S.ui.page=pg;
+  $('#avatar').textContent=(USER.nome||'P').trim()[0].toUpperCase();
+  $('#nav').innerHTML=Object.entries(PAGES).map(([k,v])=>`<button data-go="${k}" class="${pg===k?'active':''}">${ic(v[0],22)}${v[1]}</button>`).join('');
+  $('#nav2').innerHTML=`<button data-go="ajustes" class="${pg==='ajustes'?'active':''}">${ic('sliders',22)}Ajustes</button>`;
+  $('#topnav').innerHTML=TOPNAV.map(([k,i,t])=>`<button data-go="${k}" class="${pg===k?'on':''}">${ic(i,26)}${t}</button>`).join('');
+  ({inicio:vInicio,comousar:vComoUsar,planejamento:vPlan,impressoras:vImpressoras,filamentos:vFilamentos,configuracoes:vConfig,perfis:vPerfis,falhas:vFalhas,calibracao:vCalib,guias:vGuias,favoritos:vFavoritos,ajustes:vAjustes})[pg]();
+}
+const titulo=(t,sub,extra='')=>`<div class="ptitle"><div class="grow"><h1>${t}</h1><p>${sub}</p></div>${extra}</div>`;
+const QUICK=[['perfis','gear','Perfis por<br>Impressora'],['filamentos','spool','Configurações<br>de Filamentos'],['falhas','alert','Soluções para<br>Falhas'],['calibracao','target','Calibração<br>Completa'],['guias','book','Guias<br>Práticos'],['@check','rocket','Impressão<br>Sem Erros']];
+const quickHTML=()=>`<div class="quick">${QUICK.map(([k,i,t])=>`<button ${k==='@check'?'data-act="checklist"':`data-go="${k}"`}>${ic(i,40,1.8)}${t}</button>`).join('')}</div>`;
+
+/* ================= CONTROLES DO PERFIL ================= */
+function controles(){
+  const p=S.plan;
+  const sel=(k,opts)=>`<select data-pf="${k}">${opts.map(([v,t])=>`<option value="${esc(v)}" ${String(p[k])===String(v)?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
+  return `<div class="prow"><label>Impressora</label><div class="ctrl">${sel('printer',printers().map(x=>[x.id,x.nome]))}</div></div>
+  <div class="prow"><label>Bico</label><div class="ctrl">${sel('bico',[[0.2,'0,2 mm'],[0.4,'0,4 mm (padrão)'],[0.6,'0,6 mm'],[0.8,'0,8 mm']])}</div></div>
+  <div class="prow"><label>Filamento</label><div class="ctrl">${sel('fil',FILAMENTS.map(f=>[f.id,f.nome]))}</div></div>
+  <div class="prow"><label>Tipo de peça</label><div class="ctrl">${sel('uso',Object.entries(USOS).map(([k,v])=>[k,v.n]))}</div></div>
+  <div class="prow"><label>Preenchimento</label><div class="ctrl row" style="flex-wrap:nowrap"><input type="range" min="0" max="100" step="5" value="${p.infill}" data-pf="infill" ${p.uso==='vaso'?'disabled':''}><b class="cond" id="infV" style="font-size:20px;width:46px;text-align:right">${p.uso==='vaso'?0:p.infill}%</b></div></div>
+  <div class="prow"><label>Suportes</label><div class="ctrl"><div class="seg">${[['auto','Automático'],['on','Sim'],['off','Não']].map(([v,t])=>`<button data-pfs="sup" data-v="${v}" class="${p.sup===v?'on':''}">${t}</button>`).join('')}</div></div></div>
+  <div class="prow"><label>Adesão à mesa</label><div class="ctrl">${sel('ades',[['auto','Automática (recomendada)'],...Object.entries(ADESOES)])}</div></div>`;
+}
+
+/* ================= PLANEJAMENTO ================= */
+function viewerEl(){
+  if(VIEW_EL)return VIEW_EL;
+  const d=document.createElement('div');d.className='vwrap';d.id='vwrap';
+  d.innerHTML=`<canvas id="vc"></canvas><canvas class="ov" id="vo"></canvas>
+    <div class="vtools"><button data-v="reset" title="Vista inicial">${ic('refresh',18)}</button><button data-v="auto" title="Girar automaticamente">${ic('rot',18)}</button><button data-v="fit" title="Enquadrar">${ic('expand',18)}</button><button data-v="box" title="Mostrar medidas" class="on">${ic('box',18)}</button></div>
+    <div class="vempty" id="vempty"></div><div class="layerbar" id="layerbar" style="display:none"><input type="range" id="layerR" min="1" max="1" value="1"><b id="layerL"></b></div>
+    <div class="vdrop">Solte o arquivo STL / 3MF / OBJ aqui</div>`;
+  VIEW_EL=d;VIEWER=new Viewer(d.querySelector('#vc'),d.querySelector('#vo'));
+  d.addEventListener('dragover',e=>{e.preventDefault();d.classList.add('drag')});d.addEventListener('dragleave',e=>{if(e.target===d||!d.contains(e.relatedTarget))d.classList.remove('drag')});
+  d.addEventListener('drop',e=>{e.preventDefault();d.classList.remove('drag');const f=e.dataTransfer.files[0];if(f)abrirSTL(f)});
+  d.querySelector('#layerR').addEventListener('input',()=>atualizarCamada());
+  return d;
+}
+function atualizarViewer(r){
+  if(!VIEWER)return;const p=S.plan,g=r.g;
+  VIEWER.setBed(r.P.x,r.P.y);VIEWER.setBox(g.x,g.y,g.z);{const ok=todasPlacas()||cabeNaMesa(g,r.P);VIEWER.setColor(ok?[0.49,1,0.18]:[1,0.32,0.32],!ok)}
+  if(VIEWER._meshVer!==(MODEL&&p.modo==='stl'?MODEL.ver:0)){VIEWER.setMesh(MODEL&&p.modo==='stl'?MODEL.pos:null,MODEL&&p.modo==='stl'?MODEL.cor:null);VIEWER._meshVer=MODEL&&p.modo==='stl'?MODEL.ver:0;VIEWER.enquadrar()}
+  const e=$('#vempty');if(e)e.innerHTML=p.modo==='stl'&&MODEL?'':p.modo==='salvo'?'Plano salvo: medidas do modelo (abra o STL de novo para ver a peça)':`Arraste um arquivo <b>STL, 3MF ou OBJ</b> aqui ou use <b>Abrir STL / 3MF</b>`;
+  const lb=$('#layerbar');if(lb){const fat=S.ui.vmode==='fat';lb.style.display=fat?'flex':'none';
+    const R=$('#layerR');R.max=r.camadas;if(!fat){VIEWER.setClip(null)}else{if(+R.value>r.camadas||!R.dataset.init){R.value=r.camadas;R.dataset.init=1}atualizarCamada(r)}}
+}
+function atualizarCamada(r){r=r||calcular();const n=+$('#layerR').value;const z=r.first+(n-1)*r.lh;VIEWER.setClip(z,r.lh);$('#layerL').textContent=`Camada ${n} de ${r.camadas} · ${fmtNum(z,2)} mm`}
+function vPlan(){
+  const p=S.plan;const m=p.modo==='stl'&&MODEL;
+  $('#view').innerHTML=titulo('Planejamento','Abra seu STL ou informe as medidas: o PrintMaster calcula tudo para a sua impressora.')+`
+  <div class="grid">
+    <div class="card c7"><div class="card-h">${ic('cube',26)}<h3>Visualização do Modelo</h3>
+      <div class="seg"><button data-vm="3d" class="${S.ui.vmode!=='fat'?'on':''}">3D</button><button data-vm="fat" class="${S.ui.vmode==='fat'?'on':''}">Fatiamento</button></div></div>
+      <div id="vslot"></div>
+      <div class="vbar">
+        <button class="btn sm" data-act="abrirSTL">${ic('up',16)}Abrir STL / 3MF</button>
+        ${m?`<span class="chip">${esc(MODEL.name)}</span><span class="muted" style="font-size:13.5px" id="mInfo">${fmtNum(MODEL.tris,0)} triângulos · ${fmtNum(geoAtual().vol/1000,1)} cm³</span><div class="grow"></div><button class="btn ghost sm" data-act="manual">Medidas manuais</button>`
+        :`<div class="mini"><span class="muted">X</span><input type="number" min="1" step="1" data-mm="x" value="${p.manual.x}"><span class="muted">Y</span><input type="number" min="1" step="1" data-mm="y" value="${p.manual.y}"><span class="muted">Z</span><input type="number" min="1" step="1" data-mm="z" value="${p.manual.z}"><span class="muted">mm</span></div>
+          <div class="mini"><select data-mm="forma">${Object.entries(FORMAS).map(([k,v])=>`<option value="${k}" ${p.manual.forma===k?'selected':''}>${v.n}</option>`).join('')}</select></div>${p.modo==='salvo'?'<button class="btn ghost sm" data-act="manual">Usar medidas manuais</button>':''}${MODEL?`<button class="btn ghost sm" data-act="usarModelo">${ic('cube',15)}Voltar para ${esc(MODEL.name)}</button>`:''}`}
+      </div><div id="plPanel">${placasHTML()}</div><div id="edPanel">${editHTML()}</div></div>
+    <div class="card c5"><div class="card-h">${ic('printer',26)}<h3>Planejamento de Impressão</h3></div><div id="planRes"></div>
+      <button class="btn lg full" style="margin-top:10px" data-act="gerarPlano">${ic('play',20)}Gerar Plano de Impressão</button></div>
+    <div class="card c5"><div class="card-h">${ic('gear',24)}<h3>Configuração do Perfil</h3></div>${controles()}</div>
+    <div class="card c7"><div class="card-h">${ic('bars',24)}<h3>Estimativas e Custos</h3></div><div id="estim"></div></div>
+    <div class="card c12" id="avCard"><div class="card-h">${ic('alert',24)}<h3>Avisos e recomendações</h3></div><div class="avisos" id="avisos"></div></div>
+  </div>${quickHTML()}`;
+  $('#vslot').appendChild(viewerEl());refreshPlan();
+}
+function refreshPlan(){
+  const r=calcular();const p=S.plan;
+  const kv=(i,t,v)=>`<div class="kv">${ic(i,22)}<span>${t}</span><b>${v}</b></div>`;
+  const pr=$('#planRes');if(pr)pr.innerHTML=kv('clock','Tempo Estimado',fmtTempo(r.seg))+kv('spool','Consumo de Filamento',`${fmtNum(r.gramas,0)} g <small>(≈ ${fmtNum(r.metros,1)} m)</small>`)+kv('thermo','Temperatura (Extrusão)',`${r.tN} °C`)+kv('heat','Temperatura da Mesa',`${r.tB} °C`)+kv('layers','Camadas',`${r.camadas} <small>× ${fmtNum(r.lh,2)} mm</small>`)+
+    `<div class="kv">${ic('bars',22)}<span>Qualidade</span><select data-pf="qual" style="background:#050805;border:1px solid var(--line2);border-radius:9px;padding:6px 8px;color:var(--neon);font-weight:800;font-family:'Barlow Condensed';font-size:19px;outline:0">${Object.entries(QUALIDADES).map(([k,v])=>`<option value="${k}" ${p.qual===k?'selected':''}>${v.n} (${v.lh} mm)</option>`).join('')}</select></div>`;
+  const es=$('#estim');if(es){const pctRolo=Math.min(100,r.gramas/10),C=2*Math.PI*70;
+    const T=r.tempos,partes=[['Paredes',T.tParede],['Preench.',T.tInf],['Suportes',T.tSup],['Adesão',T.tAd],['Camadas',T.tCam],['Aquecer',T.tAquec]],mx=Math.max(...partes.map(x=>x[1]),1);
+    es.innerHTML=`<div class="est"><div class="ring"><svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="70" fill="none" stroke="#1a231a" stroke-width="16"/><circle cx="85" cy="85" r="70" fill="none" stroke="#8cff2e" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C*pctRolo/100} ${C}" transform="rotate(-90 85 85)" style="filter:drop-shadow(0 0 6px rgba(140,255,46,.7))"/></svg><div><span><b>${fmtNum(r.gramas,0)} g</b><small>Filamento</small><small style="font-size:12px">${fmtNum(pctRolo,0)}% de um rolo de 1 kg</small></span></div></div>
+      <div class="stat">${ic('coins',26)}<span>Custo Estimado</span><b>${fmtR(r.custo)}</b><small class="muted" style="display:block;font-size:12px">Material ${fmtR(r.custoMat)} · Energia ${fmtR(r.custoEn)}</small></div>
+      <div class="stat">${ic('bolt',26)}<span>Consumo de Energia</span><b>${fmtNum(r.kwh,2)} kWh</b><small class="muted" style="display:block;font-size:12px">Tarifa ${fmtR(S.cfg.kwh)}/kWh</small></div></div>
+      <div class="bars">${partes.map(([n,t])=>`<div class="b"><em>${t>=60?fmtTempo(t):Math.round(t)+'s'}</em><i style="height:${Math.max(3,t/mx*80)}%"></i><small>${n}</small></div>`).join('')}</div>
+      <div class="muted" style="font-size:12.5px;margin-top:8px">Tempo por etapa · Volume: paredes ${fmtNum(r.vol.shell/1000,1)} cm³ · preenchimento ${fmtNum(r.vol.infV/1000,1)} cm³ · suportes ${fmtNum(r.vol.supV/1000,1)} cm³</div>`}
+  const av=$('#avisos');if(av){const icn={erro:'⛔',alerta:'⚠️',info:'💡'};av.innerHTML=r.av.length?r.av.map(([t,m])=>`<div class="av-${t}"><span>${icn[t]}</span><span>${esc(m)}</span></div>`).join(''):'<div class="av-info"><span>✅</span><span>Tudo certo! Nenhum problema encontrado para esta combinação.</span></div>'}
+  const iv=$('#infV');if(iv)iv.textContent=(p.uso==='vaso'?0:p.infill)+'%';
+  atualizarViewer(r);const mi=$('#mInfo');if(mi&&MODEL)mi.textContent=`${fmtNum(MODEL.tris,0)} triângulos · ${fmtNum(r.g.vol/1000,1)} cm³`;refreshEdit();return r;
+}
+const FORMATOS_OK=/\.(stl|3mf|obj)$/i;
+async function abrirSTL(file){
+  if(!file)return;
+  if(file.size>400*1024*1024){erroModelo('Arquivo grande demais (mais de 400 MB). Reduza a resolução da malha no seu programa e exporte de novo.');return}
+  carregando(true,file.name);
+  try{
+    const buf=await file.arrayBuffer();
+    const res=await lerModelo(buf,file.name);
+    definirModelo(file.name,res);
+    S.plan.modo='stl';S.plan.nome=file.name.replace(/\.(stl|3mf|obj)$/i,'');S.plan.geo=null;save();
+    carregando(false);if(S.ui.page!=='planejamento')go('planejamento');else vPlan();
+    const g=geoAtual();const P=getPrinter(S.plan.printer);
+    toast(`Modelo carregado: ${fmtNum(g.x)} × ${fmtNum(g.y)} × ${fmtNum(g.z)} mm`);
+    const maior=Math.max(g.x,g.y,g.z);
+    clearTimeout(window._avT);
+    if(maior<5)window._avT=setTimeout(()=>toast('A peça ficou minúscula: talvez esteja em centímetros ou polegadas. Use "Unidade" no Editar modelo.'),2800);
+    else if(!cabeNaMesa(g,P))window._avT=setTimeout(()=>toast('A peça não cabe na mesa: use "Caber na mesa" ou ajuste a escala.'),2800);
+  }catch(err){console.error(err);carregando(false);erroModelo(err&&err.message?err.message:'Não foi possível ler este arquivo.',file.name)}
+}
+/* MODEL.full guarda o arquivo inteiro; MODEL.pos/cor é a placa (ou tudo) que está na tela */
+function definirModelo(nome,res,placa){
+  MODEL={name:nome,full:{pos:res.pos,cor:res.cor},placas:res.placas||null,placa:null,ver:Date.now()};
+  escolherPlaca(placa||(res.placas?res.placas[0].id:'all'),true);
+}
+function escolherPlaca(id,silencioso){
+  if(!MODEL)return;const f=MODEL.full;let sub;
+  if(id!=='all'&&MODEL.placas){const pl=MODEL.placas.find(p=>p.id===id)||MODEL.placas[0];id=pl.id;sub=subconjunto(f.pos,f.cor,pl.ranges)}
+  else{id='all';sub={pos:f.pos.slice(),cor:f.cor?f.cor.slice():null}}
+  normalizar(sub.pos);
+  Object.assign(MODEL,{placa:id,pos:sub.pos,cor:sub.cor,orig:sub.pos.slice(),origCor:sub.cor?sub.cor.slice():null,tris:sub.pos.length/9,ver:Date.now()});
+  salvarModelo();
+  if(!silencioso){if(S.ui.page==='planejamento')vPlan();toast(id==='all'?'Mostrando todas as placas juntas':`Placa ${id} selecionada`)}
+}
+function placasHTML(){
+  if(!(MODEL&&MODEL.placas&&S.plan.modo==='stl'))return '';
+  return `<div class="placas"><div class="row" style="margin-bottom:8px"><b class="cond" style="font-size:19px">🧩 Este projeto tem ${MODEL.placas.length} placas</b><span class="muted" style="font-size:13.5px">O modelo vem dividido em peças para imprimir em várias vezes. Escolha a placa:</span></div>
+  <div class="plist">${MODEL.placas.map(p=>`<button class="pl ${MODEL.placa===p.id?'on':''}" data-placa="${p.id}">${p.thumb?`<img src="${p.thumb}" alt="">`:`<span class="pn">${p.id}</span>`}<span>Placa ${p.id}${p.nome?' · '+esc(p.nome):''}<small>${p.pecas} peça(s)</small></span></button>`).join('')}
+  <button class="pl ${MODEL.placa==='all'?'on':''}" data-placa="all"><span class="pn">∑</span><span>Todas<small>soma de tudo</small></span></button></div></div>`;
+}
+function carregando(on,nome){const v=$('#vempty');if(on){toast('Abrindo '+(nome||'modelo')+'...');if(v)v.innerHTML='⏳ Lendo o modelo...'}}
+function erroModelo(msg,nome){openModal(`<h2>${ic('alert',24)}Não deu para abrir ${nome?esc(nome):'o arquivo'}</h2><p style="font-size:16px;line-height:1.5;margin-bottom:12px">${esc(msg)}</p>
+  <div class="av-info" style="display:flex;gap:10px;padding:12px;border-radius:11px"><span>💡</span><span>Formatos aceitos: <b>STL</b>, <b>3MF</b> (Bambu Studio, Orca, Prusa, Cura) e <b>OBJ</b>. Se o problema continuar, abra o modelo no seu fatiador e exporte como STL.</span></div>
+  <div class="foot"><button class="btn ghost" data-act="close">Fechar</button><button class="btn" data-act="abrirSTL">${ic('up',16)}Escolher outro arquivo</button></div>`)}
+const cabeNaMesa=(g,P)=>((g.x<=P.x&&g.y<=P.y)||(g.y<=P.x&&g.x<=P.y))&&g.z<=P.z;
+
+/* ---------- guarda o último modelo no aparelho (IndexedDB) ---------- */
+function idb(){return new Promise(r=>{try{const q=indexedDB.open('printmaster3d',1);q.onupgradeneeded=()=>q.result.createObjectStore('m');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
+async function salvarModelo(){const db=await idb();if(!db||!USER)return;try{const tx=db.transaction('m','readwrite');tx.objectStore('m').put(MODEL?{v:2,name:MODEL.name,full:MODEL.full,placas:MODEL.placas,placa:MODEL.placa,pos:MODEL.pos,cor:MODEL.cor,orig:MODEL.orig,origCor:MODEL.origCor}:null,USER.email)}catch(e){}}
+async function carregarModeloSalvo(){const db=await idb();if(!db||!USER)return null;return new Promise(r=>{try{const q=db.transaction('m').objectStore('m').get(USER.email);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}
+
+/* ---------- painel Editar modelo ---------- */
+let LOCK=true;
+function editHTML(){
+  if(!(S.plan.modo==='stl'&&MODEL))return '';
+  const g=geoAtual(),P={...getPrinter(S.plan.printer)},cabe=cabeNaMesa(g,P);const o=bbox(MODEL.orig).size;
+  const pct=Math.round(g.z/(o[2]||1)*1000)/10;
+  return `<div class="edit"><div class="row" style="margin-bottom:10px"><b class="cond" style="font-size:20px">✏️ Editar modelo</b>${todasPlacas()?'<span class="chip blue">Visão de todas as placas</span>':`<span class="chip ${cabe?'':'red'}">${cabe?'✓ Cabe na mesa da '+esc(P.nome):'✕ Não cabe na mesa ('+P.x+'×'+P.y+'×'+P.z+' mm)'}</span>`}</div>
+  <div class="edgrid">
+    <div class="edbox"><span class="lb">Tamanho (mm)</span><div class="dims">
+      ${['x','y','z'].map(k=>`<label><i>${k.toUpperCase()}</i><input type="number" step="0.1" min="0.1" data-dim="${k}" value="${(Math.round(g[k]*10)/10)}"></label>`).join('')}
+      <button class="lock ${LOCK?'on':''}" data-act="lock" title="Manter proporção">${LOCK?'🔒':'🔓'}</button></div>
+      <div class="row" style="margin-top:8px"><span class="lb" style="margin:0">Escala</span><input type="number" step="1" min="1" data-esc value="${pct}" style="width:90px"><span class="muted">%</span>
+      ${[50,100,150,200].map(v=>`<button class="btn ghost sm" data-act="escPct" data-v="${v}">${v}%</button>`).join('')}</div></div>
+    <div class="edbox"><span class="lb">Girar e posicionar</span><div class="row">
+      ${['x','y','z'].map(e=>`<button class="btn ghost sm" data-act="girar" data-e="${e}" data-g="90">↻ ${e.toUpperCase()} 90°</button>`).join('')}
+      <button class="btn ghost sm" data-act="girar" data-e="z" data-g="45">↻ Z 45°</button></div>
+      <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-act="deitar">⬇ Deitar na maior face</button><button class="btn ghost sm" data-act="espelhar" data-e="x">⇋ Espelhar</button><button class="btn sm" data-act="caber">${ic('expand',15)}Caber na mesa</button></div></div>
+    <div class="edbox"><span class="lb">Unidade do arquivo</span><div class="row"><button class="btn ghost sm" data-act="unidade" data-f="10">Estava em cm (×10)</button><button class="btn ghost sm" data-act="unidade" data-f="25.4">Estava em polegadas (×25,4)</button></div>
+      <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-act="restaurar">${ic('refresh',15)}Restaurar original</button><button class="btn ghost sm" data-act="baixarSTL">${ic('dl',15)}Baixar STL editado</button><button class="btn danger sm" data-act="removerModelo">${ic('trash',15)}Remover</button></div></div>
+  </div></div>`;
+}
+function refreshEdit(forcar){const el=$('#edPanel');if(!el)return;if(!forcar&&el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;el.innerHTML=editHTML()}
+function aplicarEdicao(fn,msg){if(!MODEL)return;clearTimeout(window._avT);inverterFaces.cor=MODEL.cor;const r=fn(MODEL.pos);if(r===null){toast('Não encontramos uma face plana para apoiar.');return}MODEL.ver=Date.now();MODEL.tris=MODEL.pos.length/9;salvarModelo();refreshPlan();refreshEdit(true);if(VIEWER)VIEWER.enquadrar();if(msg)toast(msg)}
+function exportSTL(pos){const n=pos.length/9,buf=new ArrayBuffer(84+n*50),dv=new DataView(buf);const h='PrintMaster 3D';for(let i=0;i<h.length;i++)dv.setUint8(i,h.charCodeAt(i));dv.setUint32(80,n,true);let o=84;
+  for(let t=0;t<n;t++){const i=t*9;const nn=norm3(cross3([pos[i+3]-pos[i],pos[i+4]-pos[i+1],pos[i+5]-pos[i+2]],[pos[i+6]-pos[i],pos[i+7]-pos[i+1],pos[i+8]-pos[i+2]]));
+    dv.setFloat32(o,nn[0],true);dv.setFloat32(o+4,nn[1],true);dv.setFloat32(o+8,nn[2],true);o+=12;for(let k=0;k<9;k++){dv.setFloat32(o,pos[i+k],true);o+=4}o+=2}
+  return buf}
+
+/* ---------- Plano completo (modal) ---------- */
+function gruposHTML(r){return `<div class="pgroups">${perfilGrupos(r).map(([g,it])=>`<div class="card" style="padding:14px"><h4>${g}</h4>${it.map(([k,v])=>`<div class="pline"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>`).join('')}</div>`}
+function planoModal(){
+  const r=calcular(),p=S.plan,nome=p.nome||'Minha peça';
+  openModal(`<h2>${ic('play',24)}Plano de Impressão</h2>
+  <div class="field" style="margin-bottom:14px"><label>Nome da peça</label><input id="pNome" value="${esc(nome)}"></div>
+  <div class="grid" style="margin-bottom:14px">${[['clock','Tempo',fmtTempo(r.seg)],['spool','Filamento',`${fmtNum(r.gramas,0)} g`],['coins','Custo',fmtR(r.custo)],['layers','Camadas',r.camadas]].map(([i,t,v])=>`<div class="stat c3">${ic(i,24)}<span>${t}</span><b>${v}</b></div>`).join('')}</div>
+  <p class="muted" style="margin-bottom:12px">${esc(r.P.nome)} · bico ${r.P.bico} mm · ${esc(r.F.nome)} · ${r.Q.n} · ${r.U.n} · peça ${fmtNum(r.g.x)} × ${fmtNum(r.g.y)} × ${fmtNum(r.g.z)} mm</p>
+  ${r.av.length?`<div class="avisos" style="margin-bottom:14px">${r.av.map(([t,m])=>`<div class="av-${t}"><span>${{erro:'⛔',alerta:'⚠️',info:'💡'}[t]}</span><span>${esc(m)}</span></div>`).join('')}</div>`:''}
+  ${gruposHTML(r)}
+  <h3 style="font-size:22px;margin:16px 0 6px">Antes de imprimir</h3><div class="grid">${CHECKLIST.map(c=>`<label class="chk c6"><input type="checkbox"><span>${esc(c)}</span></label>`).join('')}</div>
+  <div class="foot"><button class="btn ghost" data-act="close">Fechar</button><button class="btn ghost" data-act="planoCopy">${ic('copy',16)}Copiar</button><button class="btn ghost" data-act="planoTxt">${ic('dl',16)}Baixar ficha (.txt)</button><button class="btn ghost" data-act="planoIni">${ic('dl',16)}Perfil PrusaSlicer (.ini)</button><button class="btn ghost" data-act="planoPrint">${ic('print',16)}Imprimir</button><button class="btn" data-act="planoSalvar">${ic('star',16)}Salvar plano</button></div>`,'wide');
+}
+const nomePlano=()=>($('#pNome')&&$('#pNome').value.trim())||S.plan.nome||'Minha peça';
+
+/* ================= INÍCIO ================= */
+function vInicio(){
+  const P=getPrinter(S.cfg.printer),calKeys=Object.keys(CALS),feitos=calKeys.filter(k=>S.calib[k]).length,ck=CHECKLIST.filter((_,i)=>S.check[i]).length;
+  const dica=DICAS[new Date().getDate()%DICAS.length];
+  $('#view').innerHTML=`<div class="card hero" style="margin-bottom:16px"><div class="grow" style="min-width:260px"><h2>Olá, ${esc(firstName())}! Vamos imprimir <span>sem erro?</span></h2>
+    <p class="muted" style="font-size:17px;margin:10px 0 18px">Abra um arquivo STL e receba tempo, consumo, custo e o perfil completo para a sua impressora.</p>
+    <div class="row"><button class="btn lg" data-act="abrirSTL">${ic('up',20)}Abrir STL / 3MF</button><button class="btn ghost lg" data-go="planejamento">${ic('layers',20)}Planejar por medidas</button><button class="btn ghost lg" data-go="comousar">${ic('rocket',20)}Como usar</button></div></div>
+    <div style="min-width:220px">${LOGO(150)}</div></div>
+  <div class="grid">
+    <div class="card c3"><span class="muted">Minha impressora</span><div class="big" style="font-size:26px;margin:6px 0">${esc(P.nome)}</div><span class="muted">${P.x}×${P.y}×${P.z} mm · ${P.drive==='direct'?'Direct drive':'Bowden'}</span><br><button class="btn ghost sm" style="margin-top:10px" data-go="impressoras">Trocar</button></div>
+    <div class="card c3"><span class="muted">Planos salvos</span><div class="big" style="margin:6px 0">${S.planos.length}</div><button class="btn ghost sm" data-go="favoritos">Ver planos</button></div>
+    <div class="card c3"><span class="muted">Calibração</span><div class="big" style="margin:6px 0">${feitos}/${calKeys.length}</div><div class="progress"><div style="width:${feitos/calKeys.length*100}%"></div></div><button class="btn ghost sm" style="margin-top:10px" data-go="calibracao">Calibrar</button></div>
+    <div class="card c3"><span class="muted">Favoritos</span><div class="big" style="margin:6px 0">${S.favs.length}</div><button class="btn ghost sm" data-go="favoritos">Abrir</button></div>
+    <div class="card c6"><div class="card-h">${ic('rocket',24)}<h3>Impressão Sem Erros</h3><span class="chip">${ck}/${CHECKLIST.length}</span><button class="btn ghost sm" data-act="ckReset">Zerar</button></div>${checkHTML()}</div>
+    <div class="card c6"><div class="card-h">${ic('star',24)}<h3>Dica do dia</h3></div><p style="font-size:18px;line-height:1.5">💡 ${esc(dica)}</p>
+      <div class="card-h" style="margin-top:18px">${ic('layers',22)}<h3 style="font-size:19px">Últimos planos</h3></div>
+      ${S.planos.slice(0,4).map(x=>`<div class="pline"><span>${esc(x.nome)} <small class="muted">· ${esc(x.res.printer)}</small></span><b><button class="btn ghost sm" data-act="abrirPlano" data-id="${x.id}">Abrir</button></b></div>`).join('')||'<div class="muted">Nenhum plano salvo ainda. Gere um no Planejamento.</div>'}</div>
+  </div>${quickHTML()}`;
+}
+const checkHTML=()=>CHECKLIST.map((c,i)=>`<label class="chk ${S.check[i]?'done':''}"><input type="checkbox" data-ck="${i}" ${S.check[i]?'checked':''}><span>${esc(c)}</span></label>`).join('');
+
+/* ================= COMO USAR ================= */
+function vComoUsar(){
+  const feitos=S.ui.tour||{};const total=COMO_USAR.length,ok=COMO_USAR.filter(p=>feitos[p.id]).length;
+  $('#view').innerHTML=titulo('Como usar','Passo a passo de cada seção do PrintMaster 3D. Marque cada etapa conforme for aprendendo.')+
+  `<div class="card" style="margin-bottom:16px"><div class="row"><b class="cond" style="font-size:22px">Seu progresso</b><span class="chip">${ok}/${total}</span><div class="grow"></div><button class="btn ghost sm" data-act="tourAbrirTudo">Abrir todos</button></div><div class="progress" style="margin-top:10px"><div style="width:${ok/total*100}%"></div></div></div>
+  ${COMO_USAR.map((p,i)=>`<div class="acc ${i===0&&!ok?'open':''}" id="cu-${p.id}"><button data-acc><span class="num-cu ${feitos[p.id]?'ok':''}">${feitos[p.id]?'✓':i+1}</span><span style="font-size:22px">${p.icone}</span><b>${esc(p.titulo)}</b>${ic('chev',20)}</button>
+    <div class="body"><p class="muted" style="font-size:16px;margin-bottom:8px">${esc(p.resumo)}</p><ol class="lst">${p.passos.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+    <div class="av-info" style="display:flex;gap:10px;padding:11px 13px;border-radius:11px;margin:8px 0 12px"><span>💡</span><span>${esc(p.dica)}</span></div>
+    <div class="row">${p.pagina?`<button class="btn sm" data-go="${p.pagina}">Ir para ${esc(PAGES[p.pagina]?PAGES[p.pagina][1]:'Ajustes')} →</button>`:''}<button class="btn ${feitos[p.id]?'':'ghost'} sm" data-act="tourOk" data-id="${p.id}">${feitos[p.id]?'✓ Entendi':'Marcar como entendido'}</button></div></div></div>`).join('')}`;
+}
+
+/* ================= IMPRESSORAS ================= */
+function vImpressoras(){
+  $('#view').innerHTML=titulo('Impressoras','Escolha a sua impressora: todos os cálculos usam as medidas e limites dela.',`<button class="btn" data-act="novaImp">${ic('plus',18)}Adicionar impressora</button>`)+
+  `<div class="cards">${printers().map(p=>`<div class="card ${S.cfg.printer===p.id?'on-badge':''}"><div class="row"><b class="cond grow" style="font-size:22px">${esc(p.nome)}</b>${S.cfg.printer===p.id?'<span class="chip">✓ Minha</span>':''}${p.custom?'<span class="chip blue">Personalizada</span>':''}</div>
+    <div class="spec"><span>Área de impressão</span><b>${p.x}×${p.y}×${p.z} mm</b><span>Extrusora</span><b>${p.drive==='direct'?'Direct drive':'Bowden'}</b><span>Gabinete</span><b>${p.fechada?'Fechada':'Aberta'}</b><span>Velocidade prática</span><b>${p.vel} mm/s</b><span>Fluxo do hotend</span><b>até ${p.fluxo} mm³/s</b><span>Bico máx.</span><b>${p.tmax} °C</b><span>Bico endurecido</span><b>${p.hard?'Sim':'Não'}</b><span>Firmware</span><b>${esc(p.firmware)}</b></div>
+    <div class="row"><button class="btn sm" data-act="usarImp" data-id="${p.id}">${S.cfg.printer===p.id?'Selecionada':'Usar esta'}</button>${p.custom?`<button class="btn danger sm" data-act="delImp" data-id="${p.id}">${ic('trash',15)}</button>`:''}</div></div>`).join('')}</div>
+  <p class="muted" style="margin-top:14px;font-size:13.5px">Valores típicos de fábrica. Se a sua impressora tiver modificações (hotend, bico), adicione uma impressora personalizada.</p>`;
+}
+function impForm(){
+  openModal(`<h2>${ic('printer',24)}Nova impressora</h2><div class="form">
+  <div class="field full"><label>Nome</label><input id="ni_nome" placeholder="Ex: Minha Ender 3 modificada"></div>
+  <div class="field"><label>Área X (mm)</label><input id="ni_x" type="number" value="220"></div><div class="field"><label>Área Y (mm)</label><input id="ni_y" type="number" value="220"></div>
+  <div class="field"><label>Altura Z (mm)</label><input id="ni_z" type="number" value="250"></div><div class="field"><label>Bico (mm)</label><input id="ni_bico" type="number" step="0.1" value="0.4"></div>
+  <div class="field"><label>Extrusora</label><select id="ni_drive"><option value="direct">Direct drive</option><option value="bowden">Bowden</option></select></div>
+  <div class="field"><label>Gabinete</label><select id="ni_fech"><option value="0">Aberta</option><option value="1">Fechada</option></select></div>
+  <div class="field"><label>Velocidade prática (mm/s)</label><input id="ni_vel" type="number" value="100"><div class="hint">Velocidade que você usa nas paredes internas.</div></div>
+  <div class="field"><label>Fluxo do hotend (mm³/s)</label><input id="ni_fluxo" type="number" value="12"><div class="hint">Comum: 10–15 · Alto fluxo: 20–32</div></div>
+  <div class="field"><label>Temperatura máx. do bico (°C)</label><input id="ni_tmax" type="number" value="260"></div><div class="field"><label>Potência média (W)</label><input id="ni_w" type="number" value="110"></div>
+  <div class="field"><label>Bico endurecido</label><select id="ni_hard"><option value="0">Não</option><option value="1">Sim</option></select></div>
+  <div class="field"><label>Aceleração (mm/s²)</label><input id="ni_acel" type="number" value="1500"></div></div>
+  <div class="foot"><button class="btn ghost" data-act="close">Cancelar</button><button class="btn" data-act="salvarImp">Salvar impressora</button></div>`);
+}
+
+/* ================= FILAMENTOS ================= */
+function vFilamentos(){
+  $('#view').innerHTML=titulo('Filamentos','Temperaturas, ventoinha, retração, secagem e dicas de cada material. Clique para ver tudo.')+
+  `<div class="card"><div class="tbl"><table><thead><tr><th>Material</th><th>Bico</th><th>Mesa</th><th>Ventoinha</th><th>Retração</th><th>Fechada</th><th>Dificuldade</th><th>Preço/kg</th></tr></thead><tbody>
+  ${FILAMENTS.map(f=>`<tr class="clk" data-act="filDet" data-id="${f.id}"><td><b>${esc(f.nome)}</b></td><td>${f.tMin}–${f.tMax} °C</td><td>${f.bMin}–${f.bMax} °C</td><td>${f.fan}%</td><td>${f.retD[0]} mm (direct)</td><td>${f.fechada?'<span class="chip yel">Sim</span>':'Não'}</td><td><span class="chip ${f.dif==='Fácil'?'':f.dif==='Média'?'blue':'red'}">${f.dif}</span></td><td>${fmtR(S.cfg.precos[f.id]||f.preco)}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="cards" style="margin-top:16px">${FILAMENTS.map(f=>`<div class="card"><div class="row"><b class="cond grow" style="font-size:22px">${esc(f.nome)}</b><button class="fav ${isFav('fil:'+f.id)?'on':''}" data-act="fav" data-k="fil:${f.id}">${ic('star',20)}</button></div><p class="muted" style="margin:6px 0 10px">${esc(f.resumo)}</p><div class="row"><span class="chip">🔥 ${f.tRec} °C</span><span class="chip">🛏️ ${f.bRec} °C</span><span class="chip">💨 ${f.fan}%</span></div><div class="row" style="margin-top:12px"><button class="btn sm" data-act="filDet" data-id="${f.id}">Ver detalhes</button><button class="btn ghost sm" data-act="usarFil" data-id="${f.id}">Usar no plano</button></div></div>`).join('')}</div>`;
+}
+function filModal(id){
+  const f=getFil(id);
+  openModal(`<h2>${ic('spool',24)}${esc(f.nome)}</h2><p class="muted" style="margin-bottom:14px">${esc(f.resumo)}</p>
+  <div class="grid"><div class="c6">${[['Temperatura do bico',`${f.tMin}–${f.tMax} °C (recomendado ${f.tRec} °C)`],['Temperatura da mesa',`${f.bMin}–${f.bMax} °C (recomendado ${f.bRec} °C)`],['Ventoinha da peça',`${f.fanMin}–${f.fan}%`],['Retração',f.ret3],['Velocidade máxima',`~${f.velMax} mm/s`],['Fluxo máximo típico',`${f.fluxo} mm³/s`]].map(([k,v])=>`<div class="pline"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>
+  <div class="c6">${[['Densidade',`${f.dens} g/cm³`],['Secagem',f.seca],['Balanço sem suporte',`até ~${f.angulo}°`],['Impressora fechada',f.fechada?'Necessária':'Não precisa'],['Bico endurecido',f.hard?'Obrigatório':'Não precisa'],['Dificuldade',f.dif]].map(([k,v])=>`<div class="pline"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div></div>
+  <h3 style="font-size:20px;margin:14px 0 6px">Dicas</h3><ul class="lst">${f.dicas.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>
+  <div class="field" style="max-width:260px"><label>Preço que você paga (R$/kg)</label><input type="number" step="0.01" id="filPreco" value="${S.cfg.precos[f.id]||f.preco}"></div>
+  <div class="foot"><button class="btn ghost" data-act="close">Fechar</button><button class="btn ghost" data-act="salvarPreco" data-id="${f.id}">Salvar preço</button><button class="btn" data-act="usarFil" data-id="${f.id}">Usar no planejamento</button></div>`);
+}
+
+/* ================= CONFIGURAÇÕES (perfil completo) ================= */
+function vConfig(){
+  $('#view').innerHTML=titulo('Configurações','Perfil completo para o seu fatiador, gerado para a combinação escolhida.',`<button class="btn ghost" data-act="cfgCopy">${ic('copy',16)}Copiar</button><button class="btn ghost" data-act="planoTxt">${ic('dl',16)}Ficha .txt</button><button class="btn" data-act="planoIni">${ic('dl',16)}Perfil PrusaSlicer (.ini)</button>`)+
+  `<div class="grid"><div class="card c4" style="align-self:start"><div class="card-h">${ic('sliders',24)}<h3>Combinação</h3></div>${controles()}
+    <div class="prow"><label>Qualidade</label><div class="ctrl"><select data-pf="qual">${Object.entries(QUALIDADES).map(([k,v])=>`<option value="${k}" ${S.plan.qual===k?'selected':''}>${v.n} (${v.lh} mm)</option>`).join('')}</select></div></div>
+    <p class="muted" style="font-size:13px;margin-top:10px">O arquivo .ini é importado no PrusaSlicer em Arquivo › Importar › Importar configuração. Para Cura, Orca ou Bambu Studio, copie os valores.</p></div>
+    <div class="c8" id="cfgGroups"></div></div>`;
+  refreshConfig();
+}
+function refreshConfig(){const r=calcular();const el=$('#cfgGroups');if(el)el.innerHTML=(r.av.length?`<div class="card avisos" style="margin-bottom:14px">${r.av.map(([t,m])=>`<div class="av-${t}"><span>${{erro:'⛔',alerta:'⚠️',info:'💡'}[t]}</span><span>${esc(m)}</span></div>`).join('')}</div>`:'')+gruposHTML(r);const iv=$('#infV');if(iv)iv.textContent=(S.plan.uso==='vaso'?0:S.plan.infill)+'%'}
+
+/* ================= PERFIS PRONTOS ================= */
+function vPerfis(){
+  const P={...getPrinter(S.plan.printer),bico:+S.plan.bico||0.4},cubo=geoManual(20,20,20,'compacta');
+  const calc=x=>planejar({printer:P,fil:getFil(x.mat),qual:x.qual,uso:x.uso,infill:x.infill,sup:x.sup,ades:x.ades,geo:cubo,cfg:{kwh:S.cfg.kwh,precos:S.cfg.precos}});
+  $('#view').innerHTML=titulo('Perfis Prontos',`Valores calculados para a sua <b>${esc(P.nome)}</b>. Aplique e ajuste no Planejamento.`,`<button class="btn ghost" data-go="impressoras">${ic('printer',16)}Trocar impressora</button>`)+
+  `<div class="cards">${PERFIS.map(x=>{const r=calc(x);return `<div class="card"><div class="row"><span style="font-size:30px">${x.icone}</span><b class="cond grow" style="font-size:22px">${esc(x.nome)}</b><button class="fav ${isFav('perfil:'+x.id)?'on':''}" data-act="fav" data-k="perfil:${x.id}">${ic('star',20)}</button></div>
+    <p class="muted" style="margin:8px 0">${esc(x.desc)}</p>
+    <div class="spec"><span>Material</span><b>${esc(getFil(x.mat).nome)}</b><span>Camada</span><b>${r.lh} mm</b><span>Bico / mesa</span><b>${r.tN} / ${r.tB} °C</b><span>Velocidade</span><b>${r.inner} mm/s</b><span>Paredes / preench.</span><b>${r.walls} / ${r.infill}%</b><span>Cubo de 20 mm</span><b>${fmtTempo(r.seg)}</b></div>
+    <button class="btn full" data-act="aplicarPerfil" data-id="${x.id}">${ic('check',16)}Aplicar perfil</button></div>`}).join('')}</div>`;
+}
+
+/* ================= FALHAS ================= */
+const CATS=['Todas','Primeira camada','Extrusão','Qualidade de superfície','Estrutura','Mecânica','Material'];
+function vFalhas(){
+  $('#view').innerHTML=titulo('Falhas e Soluções','Encontre o problema pelo sintoma e siga as soluções na ordem.',`<label class="search">${ic('search',18)}<input id="fq" placeholder="Ex: fios, empenando, entupido..." value="${esc(S.ui.q)}"></label>`)+
+  `<div class="chips">${CATS.map(c=>`<button data-cat="${c}" class="${S.ui.cat===c?'on':''}">${c}</button>`).join('')}</div><div id="flist"></div>`;
+  listaFalhas();
+}
+function falhaHTML(f,open){return `<div class="acc ${open?'open':''}" id="f-${f.id}"><button data-acc>${ic('alert',22)}<b>${esc(f.nome)}</b><span class="chip">${f.cat}</span>${ic('chev',20)}</button><div class="body">
+  <p style="margin-bottom:10px"><b>Sintoma:</b> ${esc(f.sint)}</p><div class="grid"><div class="c5"><h4 style="font-size:18px;color:var(--neon)">Causas prováveis</h4><ul class="lst">${f.causas.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div>
+  <div class="c7"><h4 style="font-size:18px;color:var(--neon)">Soluções (nesta ordem)</h4><ol class="lst">${f.sol.map(c=>`<li>${esc(c)}</li>`).join('')}</ol></div></div>
+  <div class="row"><span class="code">📐 ${esc(f.valores)}</span><div class="grow"></div><button class="btn ghost sm fav ${isFav('falha:'+f.id)?'on':''}" data-act="fav" data-k="falha:${f.id}">${ic('star',16)}Favoritar</button></div></div></div>`}
+function listaFalhas(){
+  const q=norm(S.ui.q);const L=FALHAS.filter(f=>(S.ui.cat==='Todas'||f.cat===S.ui.cat)&&(!q||norm(f.nome+' '+f.sint+' '+f.causas.join(' ')+' '+f.sol.join(' ')).includes(q)));
+  $('#flist').innerHTML=L.length?L.map((f,i)=>falhaHTML(f,L.length===1)).join(''):'<div class="card empty">Nenhuma falha encontrada. Tente outra palavra.</div>';
+}
+
+/* ================= CALIBRAÇÃO ================= */
+const CALS={nivel:'Nivelamento e Z-offset',esteps:'E-steps / Rotation distance',fluxo:'Fluxo (multiplicador)',temp:'Torre de temperatura',ret:'Retração',pa:'Pressure / Linear Advance',dim:'Precisão dimensional',primeira:'Teste de primeira camada'};
+function vCalib(){
+  const ks=Object.keys(CALS),feitos=ks.filter(k=>S.calib[k]).length;const F=getFil(S.plan.fil),P=getPrinter(S.plan.printer);
+  const done=k=>`<button class="btn ${S.calib[k]?'':'ghost'} sm" data-act="calDone" data-k="${k}">${S.calib[k]?ic('check',15)+'Feito':'Marcar como feito'}</button>`;
+  const head=(k,i)=>`<div class="card-h">${ic(i,24)}<h3>${CALS[k]}</h3>${done(k)}</div>`;
+  const inp=(id,l,v,st='any')=>`<div class="field"><label>${l}</label><input type="number" step="${st}" id="${id}" value="${v}" data-calc></div>`;
+  const ret=P.drive==='direct'?{ini:0.2,fim:2.0,passo:0.4}:{ini:2,fim:7,passo:1};
+  $('#view').innerHTML=titulo('Calibração','Siga na ordem para deixar sua impressora no ponto. As calculadoras fazem as contas.')+
+  `<div class="card" style="margin-bottom:16px"><div class="row"><b class="cond" style="font-size:22px">Calibração completa</b><span class="chip">${feitos}/${ks.length}</span><div class="grow"></div><span class="muted">${esc(P.nome)} · ${esc(F.nome)}</span></div><div class="progress" style="margin-top:10px"><div style="width:${feitos/ks.length*100}%"></div></div></div>
+  <div class="grid">
+    <div class="card c6">${head('nivel','target')}<ol class="lst"><li>Aqueça a mesa e o bico na temperatura de impressão (a mesa dilata).</li><li>Leve o bico à origem (Home) e desative os motores.</li><li>Nos 4 cantos e no centro, ajuste até uma folha A4 passar com leve atrito.</li><li>Repita a volta toda: um canto mexe nos outros.</li><li>Imprima o teste de primeira camada e ajuste o Z-offset de 0,02 em 0,02 mm.</li></ol><p class="muted" style="font-size:13.5px">Impressoras com nivelamento automático: rode a calibração da máquina e ajuste só o Z-offset.</p></div>
+    <div class="card c6">${head('esteps','spool')}<div class="seg" style="margin-bottom:12px"><button data-fw="marlin" class="${(S.ui.fw||'marlin')==='marlin'?'on':''}">Marlin (E-steps)</button><button data-fw="klipper" class="${S.ui.fw==='klipper'?'on':''}">Klipper (rotation distance)</button></div>
+      <div class="form">${S.ui.fw==='klipper'?inp('c_e_atual','rotation_distance atual','7.71'):inp('c_e_atual','E-steps atual (M503)','93')}${inp('c_e_ped','Extrusão pedida (mm)','100')}${inp('c_e_marca','Marca no filamento (mm)','120')}${inp('c_e_sobra','Distância que sobrou (mm)','20')}</div>
+      <p class="muted" style="font-size:13px;margin-top:8px">Marque 120 mm acima da entrada da extrusora, aqueça o bico e extrude 100 mm (G1 E100 F100). Meça quanto sobrou até a marca.</p><div class="calc-res" id="r_esteps"></div></div>
+    <div class="card c6">${head('fluxo','layers')}<div class="form">${inp('c_f_atual','Fluxo atual (%)','100')}${inp('c_f_esp','Largura esperada (mm)',+(S.plan.bico*1.05).toFixed(2))}${inp('c_f_m1','Medida 1 (mm)','')}${inp('c_f_m2','Medida 2 (mm)','')}${inp('c_f_m3','Medida 3 (mm)','')}${inp('c_f_m4','Medida 4 (mm)','')}</div>
+      <p class="muted" style="font-size:13px;margin-top:8px">Imprima um cubo de 20 mm com 1 parede, sem topo e sem preenchimento (modo vaso). Meça a parede com paquímetro nos 4 lados.</p><div class="calc-res" id="r_fluxo"></div></div>
+    <div class="card c6">${head('temp','thermo')}<div class="prow"><label>Filamento</label><div class="ctrl"><select id="c_t_fil" data-calc>${FILAMENTS.map(f=>`<option value="${f.id}" ${f.id===F.id?'selected':''}>${f.nome}</option>`).join('')}</select></div></div><div id="r_temp"></div></div>
+    <div class="card c6">${head('ret','refresh')}<p style="margin-bottom:8px">Sua extrusora: <b>${P.drive==='direct'?'Direct drive':'Bowden'}</b> · material <b>${esc(F.nome)}</b> (faixa típica ${esc(F.ret3)}).</p>
+      <div class="tbl"><table><thead><tr><th>Seção da torre</th><th>Retração</th><th>Velocidade</th></tr></thead><tbody>${(()=>{const L=[];for(let v=ret.ini,i=0;v<=ret.fim+1e-9;v+=ret.passo,i++)L.push(`<tr><td>${i*10}–${(i+1)*10} mm</td><td><b>${fmtNum(v,1)} mm</b></td><td>${(P.drive==='direct'?F.retD:F.retB)[1]} mm/s</td></tr>`);return L.join('')})()}</tbody></table></div>
+      <p class="muted" style="font-size:13px;margin-top:8px">Imprima uma torre de retração (duas colunas) e escolha a seção com menos fios. Seque o filamento antes: umidade imita retração ruim.</p></div>
+    <div class="card c6">${head('pa','bolt')}<p style="margin-bottom:8px">O Pressure Advance (Klipper/Bambu) ou Linear Advance (Marlin) deixa cantos e costuras limpos.</p>
+      <div class="pline"><span>Faixa típica (direct drive)</span><b>0,02 – 0,08</b></div><div class="pline"><span>Faixa típica (bowden)</span><b>0,30 – 0,80</b></div>
+      <div class="pline"><span>Klipper</span><b><span class="code">SET_PRESSURE_ADVANCE ADVANCE=0.04</span></b></div><div class="pline"><span>Marlin</span><b><span class="code">M900 K0.04</span></b></div>
+      <p class="muted" style="font-size:13px;margin-top:8px">Bambu Lab: use a calibração de "Flow Dynamics" do Bambu Studio. Orca Slicer tem o teste de PA pronto em Calibração.</p></div>
+    <div class="card c6">${head('dim','box')}<div class="form">${inp('c_d_esp','Medida esperada (mm)','20')}${inp('c_d_x','Medido em X (mm)','')}${inp('c_d_y','Medido em Y (mm)','')}${inp('c_d_z','Medido em Z (mm)','')}</div>
+      <p class="muted" style="font-size:13px;margin-top:8px">Imprima um cubo de calibração de 20 mm e meça com paquímetro. Calibre o fluxo antes.</p><div class="calc-res" id="r_dim"></div></div>
+    <div class="card c6">${head('primeira','layers')}<ol class="lst"><li>Imprima um quadrado de 1 camada (ou o teste de primeira camada do seu fatiador).</li><li><b>Linhas redondas e separadas:</b> bico longe, abaixe o Z-offset.</li><li><b>Superfície áspera, transparente ou com riscos:</b> bico perto demais, suba o Z-offset.</li><li><b>Linhas levemente achatadas e unidas:</b> perfeito! ✅</li></ol><p class="muted" style="font-size:13.5px">Ajuste em passos de 0,02–0,05 mm e anote o valor final.</p></div>
+  </div>`;
+  calcCalib();
+}
+function calcCalib(){
+  const v=id=>{const e=$('#'+id);return e?parseFloat(String(e.value).replace(',','.')):NaN};
+  const e=$('#r_esteps');if(e){const kl=S.ui.fw==='klipper';const r=kl?CAL.rotDist(v('c_e_atual'),v('c_e_ped'),v('c_e_marca'),v('c_e_sobra')):CAL.esteps(v('c_e_atual'),v('c_e_ped'),v('c_e_marca'),v('c_e_sobra'));
+    e.innerHTML=r&&isFinite(r.novo)?`Extrudou <b>${fmtNum(r.real,1)} mm</b> de ${fmtNum(v('c_e_ped'),0)} mm.<br>${kl?`Novo rotation_distance: <b>${fmtNum(r.novo,3)}</b><br><span class="code">rotation_distance: ${r.novo.toFixed(3)}</span> (na seção [extruder] do printer.cfg)`:`Novo E-steps: <b>${fmtNum(r.novo,2)}</b><br><span class="code">M92 E${r.novo.toFixed(2)}</span> e depois <span class="code">M500</span> para salvar`}`:'Preencha os valores para calcular.'}
+  const f=$('#r_fluxo');if(f){const r=CAL.fluxo(v('c_f_atual'),v('c_f_esp'),['c_f_m1','c_f_m2','c_f_m3','c_f_m4'].map(v));f.innerHTML=r?`Média medida: <b>${fmtNum(r.media,3)} mm</b><br>Novo fluxo: <b>${fmtNum(r.novo,1)}%</b> <span class="muted">(${r.novo>v('c_f_atual')?'aumentar':'reduzir'} ${fmtNum(Math.abs(r.novo-v('c_f_atual')),1)} pontos)</span>`:'Informe as medidas da parede.'}
+  const t=$('#r_temp');if(t){const F=getFil($('#c_t_fil').value);const L=CAL.torre(F);t.innerHTML=`<div class="tbl"><table><thead><tr><th>Altura</th><th>Temperatura</th></tr></thead><tbody>${L.map(x=>`<tr><td>${x.de}–${x.ate} mm</td><td><b>${x.t} °C</b></td></tr>`).join('')}</tbody></table></div><p class="muted" style="font-size:13px;margin-top:8px">Imprima uma torre com ${L.length} blocos de 10 mm. No fatiador, mude a temperatura em cada altura (Cura: Extensões › Pós-processamento › ChangeAtZ · Prusa/Orca: clique com o direito na régua de camadas › G-code personalizado <span class="code">M104 S${L[1]?L[1].t:F.tRec}</span>). Escolha o bloco com melhores pontes, menos fios e boa adesão entre camadas.</p>`}
+  const d=$('#r_dim');if(d){const esp=v('c_d_esp');const ax=[['X','c_d_x'],['Y','c_d_y'],['Z','c_d_z']].map(([n,id])=>[n,CAL.dimensao(esp,v(id))]).filter(x=>x[1]);
+    d.innerHTML=ax.length?ax.map(([n,r])=>`Eixo ${n}: erro <b>${fmtNum(r.erro,2)}%</b> · escala de compensação <b>${fmtNum(r.escala,2)}%</b>`).join('<br>')+`<br><span class="muted" style="font-size:13px">Erros abaixo de 0,5% são normais. Acima disso, confira o fluxo e as correias antes de mexer nos passos dos motores.</span>`:'Informe as medidas do cubo.'}
+}
+
+/* ================= GUIAS ================= */
+function vGuias(){
+  $('#view').innerHTML=titulo('Guias e Tutoriais','Passo a passo prático para imprimir melhor.')+GUIAS.map((g,i)=>`<div class="acc ${i===0?'open':''}"><button data-acc><span style="font-size:24px">${g.icone}</span><b>${esc(g.nome)}</b><span class="chip">⏱ ${g.tempo}</span>${ic('chev',20)}</button><div class="body"><ol class="lst">${g.passos.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><button class="btn ghost sm fav ${isFav('guia:'+g.id)?'on':''}" data-act="fav" data-k="guia:${g.id}">${ic('star',16)}Favoritar</button></div></div>`).join('');
+}
+
+/* ================= FAVORITOS ================= */
+function vFavoritos(){
+  const fav=t=>S.favs.filter(k=>k.startsWith(t+':')).map(k=>k.split(':')[1]);
+  const fl=fav('falha').map(id=>FALHAS.find(f=>f.id===id)).filter(Boolean),gu=fav('guia').map(id=>GUIAS.find(f=>f.id===id)).filter(Boolean),pe=fav('perfil').map(id=>PERFIS.find(f=>f.id===id)).filter(Boolean),fi=fav('fil').map(id=>FILAMENTS.find(f=>f.id===id)).filter(Boolean);
+  $('#view').innerHTML=titulo('Favoritos','Seus planos salvos e tudo o que você marcou com ⭐.')+
+  `<div class="card" style="margin-bottom:16px"><div class="card-h">${ic('layers',24)}<h3>Planos salvos</h3></div>${S.planos.length?`<div class="tbl"><table><thead><tr><th>Peça</th><th>Impressora</th><th>Filamento</th><th>Tempo</th><th>Filamento</th><th>Custo</th><th>Data</th><th></th></tr></thead><tbody>${S.planos.map(x=>`<tr><td><b>${esc(x.nome)}</b></td><td>${esc(x.res.printer)}</td><td>${esc(x.res.fil)}</td><td>${fmtTempo(x.res.seg)}</td><td>${fmtNum(x.res.gramas,0)} g</td><td>${fmtR(x.res.custo)}</td><td>${new Date(x.data).toLocaleDateString('pt-BR')}</td><td style="text-align:right"><button class="btn sm" data-act="abrirPlano" data-id="${x.id}">Abrir</button> <button class="btn danger sm" data-act="delPlano" data-id="${x.id}">${ic('trash',14)}</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Nenhum plano salvo. Gere um plano no Planejamento e clique em "Salvar plano".</div>'}</div>
+  <div class="grid">
+    <div class="card c6"><div class="card-h">${ic('alert',22)}<h3>Falhas</h3></div>${fl.map(f=>`<div class="pline"><span>${esc(f.nome)}</span><b><button class="btn ghost sm" data-act="verFalha" data-id="${f.id}">Abrir</button></b></div>`).join('')||'<div class="muted">Nada aqui ainda.</div>'}</div>
+    <div class="card c6"><div class="card-h">${ic('book',22)}<h3>Guias</h3></div>${gu.map(f=>`<div class="pline"><span>${f.icone} ${esc(f.nome)}</span><b><button class="btn ghost sm" data-go="guias">Abrir</button></b></div>`).join('')||'<div class="muted">Nada aqui ainda.</div>'}</div>
+    <div class="card c6"><div class="card-h">${ic('stack',22)}<h3>Perfis</h3></div>${pe.map(f=>`<div class="pline"><span>${f.icone} ${esc(f.nome)}</span><b><button class="btn ghost sm" data-act="aplicarPerfil" data-id="${f.id}">Aplicar</button></b></div>`).join('')||'<div class="muted">Nada aqui ainda.</div>'}</div>
+    <div class="card c6"><div class="card-h">${ic('spool',22)}<h3>Filamentos</h3></div>${fi.map(f=>`<div class="pline"><span>${esc(f.nome)}</span><b><button class="btn ghost sm" data-act="filDet" data-id="${f.id}">Abrir</button></b></div>`).join('')||'<div class="muted">Nada aqui ainda.</div>'}</div>
+  </div>`;
+}
+
+/* ================= AJUSTES ================= */
+function vAjustes(){
+  $('#view').innerHTML=titulo('Ajustes','Tarifa de energia, preços dos filamentos e backup.')+
+  `<div class="grid"><div class="card c6"><div class="card-h">${ic('bolt',24)}<h3>Energia e impressora</h3></div><div class="form">
+    <div class="field"><label>Tarifa de energia (R$/kWh)</label><input type="number" step="0.01" id="aj_kwh" value="${S.cfg.kwh}"><div class="hint">Está na sua conta de luz (valor total ÷ kWh).</div></div>
+    <div class="field"><label>Minha impressora</label><select id="aj_imp">${printers().map(p=>`<option value="${p.id}" ${S.cfg.printer===p.id?'selected':''}>${esc(p.nome)}</option>`).join('')}</select></div></div>
+    <button class="btn" style="margin-top:14px" data-act="salvarAjustes">${ic('check',16)}Salvar</button></div>
+  <div class="card c6"><div class="card-h">${ic('dl',24)}<h3>Backup</h3></div><p class="muted" style="margin-bottom:12px">Seus dados ficam neste navegador. Baixe um backup para não perder nada ou para usar em outro aparelho.</p>
+    <div class="row"><button class="btn" data-act="backup">${ic('dl',16)}Baixar backup</button><button class="btn ghost" data-act="restore">${ic('up',16)}Restaurar</button></div>
+    <div class="row" style="margin-top:14px"><button class="btn ghost" data-act="logout">${ic('logout',16)}Sair</button><button class="btn danger" data-act="zerar">${ic('trash',16)}Apagar tudo</button></div></div>
+  <div class="card c12"><div class="card-h">${ic('coins',24)}<h3>Preço dos filamentos (R$/kg)</h3></div><div class="grid">${FILAMENTS.map(f=>`<div class="field c3"><label>${esc(f.nome)}</label><input type="number" step="0.01" data-preco="${f.id}" value="${S.cfg.precos[f.id]||f.preco}"></div>`).join('')}</div><button class="btn" style="margin-top:14px" data-act="salvarPrecos">${ic('check',16)}Salvar preços</button></div></div>`;
+}
+
+/* ================= MODAL ================= */
+function openModal(html,cls=''){const m=$('#modal');m.className='modal '+cls;m.innerHTML=html;$('#overlay').classList.add('open')}
+function closeModal(){$('#overlay').classList.remove('open')}
+function confirmar(msg,fn,ok='Confirmar'){openModal(`<h2>Confirmar</h2><p class="muted" style="line-height:1.5">${msg}</p><div class="foot"><button class="btn ghost" data-act="close">Cancelar</button><button class="btn danger" id="cOk">${ok}</button></div>`);$('#cOk').onclick=()=>{closeModal();fn();save();render()}}
+function checklistModal(){openModal(`<h2>${ic('rocket',24)}Impressão Sem Erros</h2><p class="muted" style="margin-bottom:10px">Confira antes de cada impressão importante.</p><div id="ckBox">${checkHTML()}</div><div class="foot"><button class="btn ghost" data-act="ckReset">Zerar</button><button class="btn" data-act="close">Pronto</button></div>`)}
+
+/* ================= EVENTOS ================= */
+function aplicarPerfil(id){const x=PERFIS.find(p=>p.id===id);if(!x)return;Object.assign(S.plan,{fil:x.mat,qual:x.qual,uso:x.uso,infill:x.infill,sup:x.sup,ades:x.ades});save();go('planejamento');toast(`Perfil "${x.nome}" aplicado ✅`)}
+function refreshAtual(){if(S.ui.page==='planejamento')refreshPlan();else if(S.ui.page==='configuracoes')refreshConfig();else render()}
+const ACT={
+  close:()=>closeModal(),
+  abrirSTL:()=>{const f=$('#stlIn');f.value='';f.click()},
+  manual:()=>{S.plan.modo='manual';S.plan.geo=null;save();vPlan()},
+  usarModelo:()=>{if(MODEL){S.plan.modo='stl';save();vPlan()}},
+  girar:el=>aplicarEdicao(p=>girarGraus(p,el.dataset.e,+el.dataset.g||90),`Girado ${el.dataset.g||90}° em ${el.dataset.e.toUpperCase()}`),
+  deitar:()=>aplicarEdicao(deitar,'Peça apoiada na maior face ✅'),
+  espelhar:el=>aplicarEdicao(p=>espelhar(p,el.dataset.e),'Modelo espelhado'),
+  unidade:el=>{const f=+el.dataset.f;aplicarEdicao(p=>escalar(p,f,f,f),'Medidas convertidas para mm ✅')},
+  escPct:el=>{const o=bbox(MODEL.orig).size,g=geoAtual(),alvo=+el.dataset.v/100;const f=(o[2]*alvo)/(g.z||1);aplicarEdicao(p=>escalar(p,f,f,f),`Escala ${el.dataset.v}%`)},
+  caber:()=>{const g=geoAtual(),P=getPrinter(S.plan.printer);const m=0.97;let f=Math.min(P.x*m/g.x,P.y*m/g.y,P.z*m/g.z);
+    const f2=Math.min(P.x*m/g.y,P.y*m/g.x,P.z*m/g.z);if(f2>f){girarGraus(MODEL.pos,'z',90);f=f2}
+    if(f>=1&&cabeNaMesa(geoAtual(),P)){MODEL.ver=Date.now();refreshPlan();toast('A peça já cabe na mesa ✅');return}
+    aplicarEdicao(p=>escalar(p,f,f,f),`Reduzido para ${fmtNum(f*100,1)}% para caber na mesa`)},
+  lock:()=>{LOCK=!LOCK;refreshEdit()},
+  restaurar:()=>{if(!MODEL)return;MODEL.pos=MODEL.orig.slice();MODEL.cor=MODEL.origCor?MODEL.origCor.slice():null;aplicarEdicao(p=>p,'Modelo original restaurado')},
+  baixarSTL:()=>{if(!MODEL)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportSTL(MODEL.pos)],{type:'model/stl'}));a.download=slug(S.plan.nome||'modelo')+'-editado.stl';document.body.appendChild(a);a.click();a.remove();toast('STL editado baixado ✅')},
+  removerModelo:()=>{MODEL=null;salvarModelo();S.plan.modo='manual';save();vPlan();toast('Modelo removido')},
+  gerarPlano:()=>planoModal(),
+  planoCopy:()=>copyText(exportTXT(calcular(),nomePlano())),
+  cfgCopy:()=>copyText(exportTXT(calcular(),S.plan.nome||'Perfil')),
+  planoTxt:()=>{const n=nomePlano();baixar(`plano-${slug(n)}.txt`,exportTXT(calcular(),n));toast('Ficha baixada ✅')},
+  planoIni:()=>{const n=nomePlano();baixar(`perfil-${slug(n)}.ini`,exportINI(calcular(),n));toast('Perfil .ini baixado ✅')},
+  planoPrint:()=>window.print(),
+  planoSalvar:()=>{const r=calcular(),n=nomePlano();S.plan.nome=n;
+    S.planos.unshift({id:uid(),nome:n,data:Date.now(),plan:JSON.parse(JSON.stringify({...S.plan,geo:null})),geo:r.g,res:{printer:r.P.nome,fil:r.F.nome,seg:r.seg,gramas:r.gramas,custo:r.custo,camadas:r.camadas}});
+    S.planos=S.planos.slice(0,100);save();closeModal();toast('Plano salvo em Favoritos ⭐');if(S.ui.page==='inicio')render()},
+  abrirPlano:el=>{const x=S.planos.find(p=>p.id===el.dataset.id);if(!x)return;S.plan={...blank().plan,...x.plan,modo:'salvo',geo:x.geo,nome:x.nome};MODEL=null;save();go('planejamento')},
+  delPlano:el=>confirmar('Excluir este plano salvo?',()=>{S.planos=S.planos.filter(p=>p.id!==el.dataset.id)},'Excluir'),
+  checklist:()=>checklistModal(),
+  tourOk:el=>{S.ui.tour=S.ui.tour||{};S.ui.tour[el.dataset.id]=!S.ui.tour[el.dataset.id];save();const y=window.scrollY;vComoUsar();const a=$('#cu-'+el.dataset.id);if(a)a.classList.add('open');window.scrollTo(0,y)},
+  tourAbrirTudo:()=>document.querySelectorAll('.acc').forEach(a=>a.classList.add('open')),
+  ckReset:()=>{S.check={};save();const b=$('#ckBox');if(b)b.innerHTML=checkHTML();if(S.ui.page==='inicio')render()},
+  fav:el=>{toggleFav(el.dataset.k);el.classList.toggle('on',isFav(el.dataset.k))},
+  usarImp:el=>{S.cfg.printer=el.dataset.id;S.plan.printer=el.dataset.id;S.plan.bico=getPrinter(el.dataset.id).bico;save();render();toast(`${getPrinter(el.dataset.id).nome} selecionada ✅`)},
+  novaImp:()=>impForm(),
+  salvarImp:()=>{const g=id=>$('#'+id).value,n=g('ni_nome').trim();if(!n){toast('Dê um nome à impressora');return}
+    const p={id:'c_'+uid(),custom:true,nome:n,marca:'Personalizada',x:+g('ni_x')||220,y:+g('ni_y')||220,z:+g('ni_z')||250,bico:+g('ni_bico')||0.4,drive:g('ni_drive'),fechada:g('ni_fech')==='1',vel:+g('ni_vel')||100,viagem:Math.max(150,(+g('ni_vel')||100)*2),acel:+g('ni_acel')||1500,fluxo:+g('ni_fluxo')||12,watts:+g('ni_w')||110,firmware:'—',overhead:(+g('ni_acel')||1500)>=4000?2.5:3.5,hard:g('ni_hard')==='1',tmax:+g('ni_tmax')||260};
+    S.cfg.custom.push(p);S.cfg.printer=p.id;S.plan.printer=p.id;S.plan.bico=p.bico;save();closeModal();render();toast('Impressora adicionada ✅')},
+  delImp:el=>confirmar('Excluir esta impressora personalizada?',()=>{S.cfg.custom=S.cfg.custom.filter(p=>p.id!==el.dataset.id);if(S.cfg.printer===el.dataset.id)S.cfg.printer='a1';if(S.plan.printer===el.dataset.id)S.plan.printer=S.cfg.printer},'Excluir'),
+  filDet:el=>filModal(el.dataset.id),
+  usarFil:el=>{S.plan.fil=el.dataset.id;save();closeModal();go('planejamento');toast(`${getFil(el.dataset.id).nome} no planejamento ✅`)},
+  salvarPreco:el=>{const v=+$('#filPreco').value;if(v>0){S.cfg.precos[el.dataset.id]=v;save();toast('Preço salvo ✅');closeModal();render()}},
+  aplicarPerfil:el=>aplicarPerfil(el.dataset.id),
+  verFalha:el=>{S.ui.cat='Todas';S.ui.q='';go('falhas');const f=$('#f-'+el.dataset.id);if(f){f.classList.add('open');f.scrollIntoView({block:'start'})}},
+  calDone:el=>{S.calib[el.dataset.k]=!S.calib[el.dataset.k];save();const y=window.scrollY;render();window.scrollTo(0,y)},
+  salvarAjustes:()=>{S.cfg.kwh=Math.max(0,+$('#aj_kwh').value||0);S.cfg.printer=$('#aj_imp').value;S.plan.printer=S.cfg.printer;S.plan.bico=getPrinter(S.cfg.printer).bico;save();toast('Ajustes salvos ✅')},
+  salvarPrecos:()=>{document.querySelectorAll('[data-preco]').forEach(i=>{const v=+i.value;if(v>0)S.cfg.precos[i.dataset.preco]=v});save();toast('Preços salvos ✅')},
+  backup:()=>{baixar('backup-printmaster3d-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({app:'printmaster3d',v:1,S}),'application/json');toast('Backup baixado ✅')},
+  restore:()=>{const f=$('#backupIn');f.value='';f.click()},
+  logout:()=>{try{localStorage.removeItem(SESS)}catch(e){}closeDD();closeModal();USER=null;S=null;MODEL=null;if(VIEWER)VIEWER.setMesh(null);VIEWER&&(VIEWER._meshVer=-1);$('#loginForm').reset();showLogin()},
+  zerar:()=>confirmar('Apagar planos, favoritos, calibração e ajustes? Faça um backup antes.',()=>{S=blank();MODEL=null;salvarModelo();toast('Tudo apagado')},'Apagar tudo')
+};
+document.addEventListener('click',e=>{
+  const t=e.target;if(!t.closest('#avatar')&&!t.closest('#userDD'))closeDD();
+  if(t.id==='overlay'){closeModal();return}
+  let el;const d=k=>t.closest(`[data-${k}]`);
+  if(el=d('go')){go(el.dataset.go);return}
+  if(el=d('acc')){el.parentElement.classList.toggle('open');return}
+  if(el=d('cat')){S.ui.cat=el.dataset.cat;save();document.querySelectorAll('[data-cat]').forEach(b=>b.classList.toggle('on',b===el));listaFalhas();return}
+  if(el=d('pfs')){S.plan[el.dataset.pfs]=el.dataset.v;save();el.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el));refreshAtual();return}
+  if(el=d('vm')){S.ui.vmode=el.dataset.vm;save();document.querySelectorAll('[data-vm]').forEach(b=>b.classList.toggle('on',b===el));refreshPlan();return}
+  if(el=d('placa')){escolherPlaca(el.dataset.placa);return}
+  if(el=d('fw')){S.ui.fw=el.dataset.fw;save();render();return}
+  if(el=t.closest('.vtools [data-v]')){const a=el.dataset.v;if(a==='reset')VIEWER.reset();if(a==='fit')VIEWER.enquadrar();if(a==='auto'){VIEWER.auto=!VIEWER.auto;el.classList.toggle('on',VIEWER.auto)}if(a==='box'){VIEWER.showBox=!VIEWER.showBox;VIEWER.dirty=true;el.classList.toggle('on',VIEWER.showBox)}return}
+  if(el=d('act')){const f=ACT[el.dataset.act];if(f){e.preventDefault();f(el)}}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.pf==='infill'){S.plan.infill=+t.value;save();refreshAtual();return}
+  if(t.dataset.mm&&t.tagName==='INPUT'){const v=Math.max(1,Math.min(2000,+t.value||0));if(v){S.plan.manual[t.dataset.mm]=v;S.plan.modo='manual';save();refreshPlan()}return}
+  if(t.id==='fq'){S.ui.q=t.value;listaFalhas();return}
+  if(t.dataset.calc!==undefined){calcCalib();return}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.pf&&t.dataset.pf!=='infill'){const k=t.dataset.pf;S.plan[k]=k==='bico'?+t.value:t.value;
+    if(k==='printer'){S.plan.bico=getPrinter(t.value).bico;const b=document.querySelector('[data-pf="bico"]');if(b)b.value=S.plan.bico}
+    if(k==='uso'){S.plan.infill=USOS[t.value].infill;const r=document.querySelector('[data-pf="infill"]');if(r){r.value=S.plan.infill;r.disabled=t.value==='vaso'}if(t.value==='vaso'){S.plan.sup='off';document.querySelectorAll('[data-pfs="sup"]').forEach(b=>b.classList.toggle('on',b.dataset.v==='off'))}}
+    save();refreshAtual();return}
+  if(t.dataset.mm==='forma'){S.plan.manual.forma=t.value;S.plan.modo='manual';save();refreshPlan();return}
+  if(t.dataset.ck!==undefined){S.check[t.dataset.ck]=t.checked;save();t.closest('.chk').classList.toggle('done',t.checked);return}
+  if(t.dataset.dim&&MODEL){const k=t.dataset.dim,v=parseFloat(String(t.value).replace(',','.'));const g=geoAtual();if(!(v>0)){refreshEdit();return}
+    const f=v/(g[k]||1);aplicarEdicao(p=>LOCK?escalar(p,f,f,f):escalar(p,k==='x'?f:1,k==='y'?f:1,k==='z'?f:1),`Tamanho ajustado: ${k.toUpperCase()} = ${fmtNum(v)} mm`);return}
+  if(t.dataset.esc!==undefined&&MODEL){const v=parseFloat(String(t.value).replace(',','.'));if(!(v>0)){refreshEdit();return}const o=bbox(MODEL.orig).size,g=geoAtual();const f=(o[2]*v/100)/(g.z||1);aplicarEdicao(p=>escalar(p,f,f,f),`Escala ${fmtNum(v)}%`);return}
+  if(t.id==='c_t_fil'){calcCalib();return}
+  if(t.id==='stlIn'){const f=t.files[0];if(f)abrirSTL(f);return}
+  if(t.id==='backupIn'){const f=t.files[0];if(!f)return;f.text().then(txt=>{try{const d=JSON.parse(txt);if(d.app!=='printmaster3d'||!d.S)throw 0;const b=blank();S={...b,...d.S,cfg:{...b.cfg,...d.S.cfg},plan:{...b.plan,...d.S.plan},ui:{...b.ui,...d.S.ui}};if(S.plan.modo==='stl')S.plan.modo=S.plan.geo?'salvo':'manual';MODEL=null;save();render();toast('Backup restaurado ✅')}catch(err){toast('Arquivo de backup inválido')}})}
+});
+$('#avatar').addEventListener('click',()=>{$('#userDD').innerHTML=`<div style="padding:6px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:6px"><b>${esc(USER.nome)}</b><div class="muted" style="font-size:13px;word-break:break-all">${esc(USER.email)}</div></div><button data-go="ajustes">${ic('sliders',18)}Ajustes</button><button data-act="backup">${ic('dl',18)}Baixar backup</button><button data-act="logout" style="color:#ffa3a3">${ic('logout',18)}Sair</button>`;$('#userDD').classList.toggle('open')});
+$('#burger').addEventListener('click',()=>{$('#side').classList.add('open');$('#backdrop').classList.add('open')});
+$('#backdrop').addEventListener('click',closeSide);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{e.preventDefault();if(!S)return;const f=e.dataTransfer&&e.dataTransfer.files[0];if(f&&!e.target.closest('#vwrap'))abrirSTL(f)});
+boot();
+
+</script>
+</body>
+</html>
