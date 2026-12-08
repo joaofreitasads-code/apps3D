@@ -1,0 +1,11 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/Gestao-Financeira-3D", "destination": "/gestao", "permanent": true },
+    { "source": "/Vitrine-3D-PRO", "destination": "/vitrine", "permanent": true },
+    { "source": "/PrintMaster-3D", "destination": "/printmaster", "permanent": true },
+    { "source": "/Guia-PrintMaster-3D", "destination": "/printmaster/guia", "permanent": true },
+    { "source": "/ModelaAI-3D", "destination": "/modela", "permanent": true }
+  ]
+}
